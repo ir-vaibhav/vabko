@@ -469,32 +469,52 @@
       btn.disabled = true;
       btn.textContent = "Generating 30 Questions...";
 
-      try {
+    try {
         const isBeginner = (userData.level || "Beginner").toLowerCase() === "beginner";
 
         const prompt = isBeginner
-          ? `Generate exactly 30 English learning questions for an absolute Beginner Indian learner who understands Hindi/Hinglish but is just starting to learn basic English.
+          ? `Generate exactly 10 English learning questions for an absolute Beginner Indian learner who understands Hindi/Hinglish.
 STRICT RULES:
-- ALL 30 questions MUST be type "MCQ" ONLY (zero Fill-in-the-blank, zero written Translation).
-- Keep 24 questions "Easy" and 6 questions "Medium" (zero "Hard" questions).
-- NO corporate jargon (avoid words like deliverables, synergy, stakeholders, etc.).
-- Use everyday simple words (is/am/are, was/were, have/has, do/does, simple verbs like go, eat, come, work, talk, basic greetings, polite requests, and daily life sentences).
-- Write the question clearly using simple English or short Hinglish context (e.g., "Iska sahi English kya hoga: 'Main kal office jaunga'?" or "She ___ to school every day.").
-- Topic focus: "${globalSettings.customTopic}" (keep it strictly beginner-friendly).
-- Return ONLY a strict JSON array of 30 objects with keys: type ("MCQ"), difficulty ("Easy"|"Medium"), question (string), options (array of 4 short simple strings), answer (exact correct answer string), hint (very helpful short Hinglish clue), explanation (super simple, encouraging Hinglish explanation explaining why the answer is right).`
-          : `Generate exactly 30 English learning questions for an Indian learner at ${userData.level} level.
+- ALL 10 questions MUST be type "MCQ" ONLY.
+- 8 "Easy" and 2 "Medium" (zero "Hard").
+- NO corporate jargon. Use everyday simple words (is/am/are, was/were, have/has, do/does, go/eat/come/work/talk, basic greetings).
+- Write clear simple English or short Hinglish context.
+- Topic focus: "${globalSettings.customTopic}".
+- Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"), difficulty ("Easy"|"Medium"), question (string), options (4 short strings), answer (exact string), hint (short Hinglish clue), explanation (simple Hinglish explanation).`
+          : `Generate exactly 10 English learning questions for an Indian learner at ${userData.level} level.
 Topic focus: "${globalSettings.customTopic}".
-Mix types: 15 MCQ, 8 Fill-in-the-blank, and 7 Written Translation (Hinglish to English).
-Return ONLY a strict JSON array of 30 objects with keys: type ("MCQ"|"Fill"|"Translation"), difficulty ("Easy"|"Medium"|"Hard"), question (string), options (array of 4 strings for MCQ, empty array otherwise), answer (exact correct answer string), hint (short Hinglish clue), explanation (clear explanation in Hinglish).`;
+Mix types: 5 MCQ, 3 Fill-in-the-blank, 2 Written Translation (Hinglish to English).
+Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"|"Fill"|"Translation"), difficulty ("Easy"|"Medium"|"Hard"), question (string), options (4 strings for MCQ, empty array otherwise), answer (exact string), hint (short Hinglish clue), explanation (clear Hinglish explanation).`;
 
-        const res = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt })
-        });
+        // Auto-retry logic (up to 3 attempts) for 503 / temporary overload
+        let data = null;
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          btn.textContent = attempt === 1
+            ? "Generating 10 Questions..."
+            : `Server busy, retrying (${attempt}/3)...`;
 
-        if (!res.ok) throw new Error("Worker request failed");
-        const data = await res.json();
+          const res = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt })
+          });
+
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+
+          lastErr = new Error(`Worker error: ${res.status}`);
+          if (res.status === 503 || res.status === 429) {
+            await new Promise((r) => setTimeout(r, 2000 * attempt));
+          } else {
+            throw lastErr;
+          }
+        }
+
+        if (!data) throw lastErr || new Error("Worker request failed");
+
         const rawText = typeof data === "string" ? data : (data.text || JSON.stringify(data));
         const jsonMatch = rawText.match(/\[[\s\S]*\]/);
         dailyQuestions = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
@@ -508,7 +528,7 @@ Return ONLY a strict JSON array of 30 objects with keys: type ("MCQ"|"Fill"|"Tra
         loadQuestion();
       } catch (err) {
         console.error(err);
-        showToast("Error generating questions. Check Worker URL / logs.");
+        showToast("Server abhi busy hai, 1 min baad try kar.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Start Today's Session";
