@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VABKO — Daily English Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0A0A0A;
+      --surface-elevated: #121212;
+      --border: #222222;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --gold: #D4AF37;
+      --gold-muted: #B5952F;
+      --text: #F5F5F5;
+      --text-muted: #8E8E93;
+      --danger: #E05252;
+      --success: #4BB543;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Layout & Container */
+    .container { width: 100%; max-width: 1020px; margin: 0 auto; padding: 20px; flex: 1; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons */
+    button {
+      background: var(--surface-elevated); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--gold); color: #000000; border-color: var(--gold); font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--gold-muted); color: #000000; border-color: var(--gold-muted); }
+    .btn-danger { border-color: rgba(224, 82, 82, 0.4); color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: rgba(224, 82, 82, 0.12); border-color: var(--danger); color: var(--danger); }
+
+    /* Auth Screen */
+    .auth-screen {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 75vh; text-align: center; gap: 18px;
+    }
+    .auth-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 40px 32px; max-width: 400px; width: 100%;
+    }
+    .auth-card h1 { font-size: 2rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 10px; }
+    .auth-card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 28px; line-height: 1.5; }
+
+    /* Bento Grid */
+    .bento-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .card-gold { border-color: var(--border-gold); }
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: span 4; }
+    .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 8px; }
+    .stat-value { font-size: 1.65rem; font-weight: 700; color: var(--text); }
+    .stat-value.gold { color: var(--gold); }
+    .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+
+    /* Practice Panel */
+    .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border-gold); color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .question-text { font-size: 1.2rem; line-height: 1.55; margin-bottom: 18px; font-weight: 500; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .option-btn { text-align: left; padding: 14px 16px; background: var(--surface-elevated); }
+    .option-btn.selected { border-color: var(--gold); background: rgba(212, 175, 55, 0.12); color: var(--gold); }
+    .option-btn.correct { border-color: var(--success); background: rgba(75, 181, 67, 0.15); color: #8DE087; }
+    .option-btn.wrong { border-color: var(--danger); background: rgba(224, 82, 82, 0.15); color: #FF9494; }
+
+    input[type="text"], textarea, select {
+      width: 100%; background: var(--surface-elevated); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--gold); }
+
+    .feedback-box {
+      margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--surface-elevated);
+      border-left: 3px solid var(--gold); font-size: 0.92rem; line-height: 1.5;
+    }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+    /* Tables / Lists */
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, 0.08); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--surface-elevated);
+      border: 1px solid var(--gold); color: var(--text); padding: 12px 18px;
+      border-radius: 10px; font-size: 0.88rem; z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    #toast.show { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .bento-grid { grid-template-columns: repeat(2, 1fr); }
+      .span-4 { grid-column: span 2; }
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Header -->
+    <header id="app-header" class="hidden">
+      <div class="brand">VABKO</div>
+      <div class="nav-actions">
+        <span id="user-label" style="font-size: 0.82rem; color: var(--text-muted);"></span>
+        <button id="admin-toggle-btn" class="hidden">Admin Panel</button>
+        <button id="logout-btn">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Auth View -->
+    <section id="auth-view" class="auth-screen">
+      <div class="auth-card">
+        <h1>VABKO</h1>
+        <p>Minimalist daily English mastery. 30 adaptive questions every day with Hinglish explanations.</p>
+        <button id="google-login-btn" class="btn-primary" style="width: 100%; padding: 13px;">
+          Continue with Google
+        </button>
+      </div>
+    </section>
+
+    <!-- Blocked View -->
+    <section id="blocked-view" class="auth-screen hidden">
+      <div class="auth-card" style="border-color: var(--danger);">
+        <h1 style="color: var(--danger);">ACCESS PAUSED</h1>
+        <p>Your VABKO account has been temporarily restricted by the administrator.</p>
+        <button id="blocked-logout-btn" class="btn-danger" style="width: 100%;">Sign Out</button>
+      </div>
+    </section>
+
+    <!-- Main App View -->
+    <main id="main-view" class="hidden">
+      <!-- Bento Stats Grid -->
+      <div class="bento-grid">
+        <div class="card card-gold">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value gold" id="stat-streak">0</div>
+          <div class="stat-sub" id="stat-freeze">1 Freeze Ready</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Today's Progress</div>
+          <div class="stat-value" id="stat-progress">0 / 30</div>
+          <div class="stat-sub" id="stat-level">Level: Beginner</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Accuracy</div>
+          <div class="stat-value" id="stat-accuracy">0%</div>
+          <div class="stat-sub" id="stat-mistakes">0 Mistakes</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Word Bank</div>
+          <div class="stat-value" id="stat-words">0</div>
+          <div class="stat-sub">Saved Terms</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="practice">Daily Practice</button>
+        <button class="tab-btn" data-tab="mistakes">Mistake Review</button>
+        <button class="tab-btn" data-tab="wordbank">Word Bank</button>
+      </div>
+
+      <!-- Daily Practice Tab -->
+      <section id="tab-practice" class="card span-4">
+        <div id="practice-start-box" style="text-align: center; padding: 30px 10px;">
+          <h2 style="margin-bottom: 10px;">Ready for Today's 30?</h2>
+          <p id="topic-banner" style="color: var(--gold); font-size: 0.9rem; margin-bottom: 20px;"></p>
+          <button id="generate-btn" class="btn-primary">Start Today's Session</button>
+          <button id="use-freeze-btn" style="margin-left: 8px;">Use Streak Freeze</button>
+        </div>
+
+        <div id="question-box" class="hidden">
+          <div class="question-header">
+            <div>
+              <span class="badge" id="q-counter">Q 1 / 30</span>
+              <span class="badge" id="q-type" style="margin-left: 6px;">MCQ</span>
+              <span class="badge" id="q-difficulty" style="margin-left: 6px;">Easy</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="speak-btn" title="Listen pronunciation">Listen</button>
+              <button id="hint-btn">Smart Hint</button>
+              <button id="save-word-btn">+ Word Bank</button>
+            </div>
+          </div>
+
+          <div class="question-text" id="q-text"></div>
+
+          <!-- MCQ / Fill Options -->
+          <div id="mcq-container" class="options-grid hidden"></div>
+
+          <!-- Text Input for Fill-in-the-blank / Written Translation -->
+          <div id="text-input-container" class="hidden">
+            <textarea id="answer-input" rows="2" placeholder="Type your English answer here..."></textarea>
+          </div>
+
+          <div id="hint-box" class="feedback-box hidden" style="border-left-color: var(--text-muted); color: var(--text-muted);"></div>
+          <div id="feedback-box" class="feedback-box hidden"></div>
+
+          <div class="toolbar">
+            <button id="submit-answer-btn" class="btn-primary">Check Answer</button>
+            <button id="next-question-btn" class="hidden">Next Question →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mistake Review Tab -->
+      <section id="tab-mistakes" class="card hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3>Mistake Review</h3>
+          <button id="clear-mistakes-btn" class="btn-danger">Clear All</button>
+        </div>
+        <div id="mistakes-list"><p style="color: var(--text-muted);">No mistakes recorded yet.</p></div>
+      </section>
+
+      <!-- Word Bank Tab -->
+      <section id="tab-wordbank" class="card hidden">
+        <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+          <input type="text" id="new-word-input" placeholder="Word or phrase" />
+          <input type="text" id="new-meaning-input" placeholder="Meaning in Hinglish" />
+          <button id="add-word-btn" class="btn-primary" style="white-space: nowrap;">Add</button>
+        </div>
+        <div id="wordbank-list"><p style="color: var(--text-muted);">Your personal word bank is empty.</p></div>
+      </section>
+    </main>
+
+    <!-- Admin Panel View -->
+    <section id="admin-view" class="hidden">
+      <div class="bento-grid">
+        <div class="card span-2 card-gold">
+          <div class="stat-label">Admin Control</div>
+          <div class="stat-value gold">Global Topic Push</div>
+          <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <input type="text" id="admin-topic-input" placeholder="e.g., Office Emails & Idioms" />
+            <button id="push-topic-btn" class="btn-primary">Push</button>
+          </div>
+        </div>
+        <div class="card span-2">
+          <div class="stat-label">Per-User Daily Quota Guard</div>
+          <div class="stat-value">30 Questions / Day</div>
+          <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <input type="text" id="admin-quota-input" placeholder="Max API calls/day (default 5)" />
+            <button id="save-quota-btn">Update</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 14px;">Registered Users & Analytics</h3>
+        <div id="admin-users-list"><p style="color: var(--text-muted);">Loading users...</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Firebase Modular SDK (v11) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, arrayUnion, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // =========================================================================
+    // CONFIGURATION (Already filled in for VABKO)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCJ0pfa9RQ2wsHa6L9ZO0TC_yzo50I13c0",
+      authDomain: "vabko-app.firebaseapp.com",
+      projectId: "vabko-app",
+      storageBucket: "vabko-app.firebasestorage.app",
+      messagingSenderId: "290900852161",
+      appId: "1:290900852161:web:dd4f77570fa574a8ea4340"
+    };
+
+    const WORKER_URL = "https://vabko-api.ir-vaibhav9.workers.dev";
+    const ADMIN_EMAIL = "ir.vaibhav9@gmail.com";
+    // =========================================================================
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let userData = null;
+    let dailyQuestions = [];
+    let currentIndex = 0;
+    let selectedOption = null;
+    let globalSettings = { customTopic: "Daily Conversational & Workplace English", maxDailyCalls: 5 };
+
+    // UI Helper
+    const $ = (id) => document.getElementById(id);
+    const showToast = (msg) => {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3000);
+    };
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    // Web Speech API Pronunciation
+    const speakText = (text) => {
+      if (!("speechSynthesis" in window)) return showToast("Speech API not supported in this browser.");
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    };
+
+    // Auth Listeners
+    $("google-login-btn").addEventListener("click", () => signInWithPopup(auth, provider));
+    $("logout-btn").addEventListener("click", () => signOut(auth));
+    $("blocked-logout-btn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        $("auth-view").classList.remove("hidden");
+        $("app-header").classList.add("hidden");
+        $("main-view").classList.add("hidden");
+        $("admin-view").classList.add("hidden");
+        $("blocked-view").classList.add("hidden");
+        return;
+      }
+
+      currentUser = user;
+      $("auth-view").classList.add("hidden");
+      await loadGlobalSettings();
+      await ensureUserDocument(user);
+
+      if (userData.blocked) {
+        $("blocked-view").classList.remove("hidden");
+        return;
+      }
+
+      $("app-header").classList.remove("hidden");
+      $("main-view").classList.remove("hidden");
+      $("user-label").textContent = user.displayName || user.email;
+
+      if (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        $("admin-toggle-btn").classList.remove("hidden");
+      }
+
+      renderDashboard();
+    });
+
+    async function loadGlobalSettings() {
+      const ref = doc(db, "config", "global");
+      const snap = await getDoc(ref);
+      if (snap.exists()) globalSettings = { ...globalSettings, ...snap.data() };
+      $("topic-banner").textContent = `Today's Focus: ${globalSettings.customTopic}`;
+    }
+
+    async function ensureUserDocument(user) {
+      const ref = doc(db, "users", user.uid);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        userData = {
+          uid: user.uid,
+          name: user.displayName || "Learner",
+          email: user.email,
+          blocked: false,
+          streak: 0,
+          freezeAvailable: true,
+          lastActiveDate: "",
+          level: "Beginner",
+          totalAnswered: 0,
+          totalCorrect: 0,
+          todayDate: todayKey(),
+          todayCalls: 0,
+          todayCompleted: 0,
+          mistakes: [],
+          wordBank: [],
+          createdAt: serverTimestamp()
+        };
+        await setDoc(ref, userData);
+      } else {
+        userData = snap.data();
+        if (userData.todayDate !== todayKey()) {
+          userData.todayDate = todayKey();
+          userData.todayCalls = 0;
+          userData.todayCompleted = 0;
+          await updateDoc(ref, { todayDate: todayKey(), todayCalls: 0, todayCompleted: 0 });
+        }
+      }
+    }
+
+    function renderDashboard() {
+      $("stat-streak").textContent = userData.streak || 0;
+      $("stat-freeze").textContent = userData.freezeAvailable ? "1 Freeze Ready" : "Freeze Used (Weekly)";
+      $("stat-progress").textContent = `${userData.todayCompleted || 0} / 30`;
+      $("stat-level").textContent = `Level: ${userData.level || "Beginner"}`;
+      const acc = userData.totalAnswered ? Math.round((userData.totalCorrect / userData.totalAnswered) * 100) : 0;
+      $("stat-accuracy").textContent = `${acc}%`;
+      $("stat-mistakes").textContent = `${(userData.mistakes || []).length} Mistakes`;
+      $("stat-words").textContent = (userData.wordBank || []).length;
+      renderMistakes();
+      renderWordBank();
+    }
+
+    // Tabs Navigation
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        $("tab-practice").classList.toggle("hidden", tab !== "practice");
+        $("tab-mistakes").classList.toggle("hidden", tab !== "mistakes");
+        $("tab-wordbank").classList.toggle("hidden", tab !== "wordbank");
+      });
+    });
+
+    // Streak Freeze
+    $("use-freeze-btn").addEventListener("click", async () => {
+      if (!userData.freezeAvailable) return showToast("Weekly Streak Freeze already used.");
+      userData.freezeAvailable = false;
+      userData.lastActiveDate = todayKey();
+      await updateDoc(doc(db, "users", currentUser.uid), { freezeAvailable: false, lastActiveDate: todayKey() });
+      renderDashboard();
+      showToast("Streak Freeze activated! Your streak is safe.");
+    });
+
+    // Generate 30 Daily Questions via Cloudflare Worker
+    $("generate-btn").addEventListener("click", async () => {
+      if ((userData.todayCalls || 0) >= (globalSettings.maxDailyCalls || 5)) {
+        return showToast("Daily quota reached. Come back tomorrow!");
+      }
+
+      const btn = $("generate-btn");
+      btn.disabled = true;
+      btn.textContent = "Generating 30 Questions...";
+
+      try {
+        const prompt = `Generate exactly 30 English learning questions for an Indian learner at ${userData.level} scaling up to Advanced level. Topic focus: "${globalSettings.customTopic}". Mix types: MCQ, Fill-in-the-blank, and Written Translation (Hindi/Hinglish to English). Return ONLY a strict JSON array of 30 objects with keys: type ("MCQ"|"Fill"|"Translation"), difficulty ("Easy"|"Medium"|"Hard"), question (string), options (array of 4 strings for MCQ, empty array otherwise), answer (exact correct answer string), hint (short clue string), explanation (clear explanation in Hinglish).`;
+
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+
+        if (!res.ok) throw new Error("Worker request failed");
+        const data = await res.json();
+        const rawText = typeof data === "string" ? data : (data.text || JSON.stringify(data));
+        const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+        dailyQuestions = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+
+        userData.todayCalls = (userData.todayCalls || 0) + 1;
+        await updateDoc(doc(db, "users", currentUser.uid), { todayCalls: userData.todayCalls });
+
+        currentIndex = 0;
+        $("practice-start-box").classList.add("hidden");
+        $("question-box").classList.remove("hidden");
+        loadQuestion();
+      } catch (err) {
+        console.error(err);
+        showToast("Error generating questions. Check Worker URL / logs.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Start Today's Session";
+      }
+    });
+
+    function loadQuestion() {
+      const q = dailyQuestions[currentIndex];
+      if (!q) {
+        showToast("Session complete! Great job.");
+        $("question-box").classList.add("hidden");
+        $("practice-start-box").classList.remove("hidden");
+        return;
+      }
+
+      selectedOption = null;
+      $("q-counter").textContent = `Q ${currentIndex + 1} / ${dailyQuestions.length}`;
+      $("q-type").textContent = q.type || "MCQ";
+      $("q-difficulty").textContent = q.difficulty || "Medium";
+      $("q-text").textContent = q.question;
+      $("hint-box").classList.add("hidden");
+      $("feedback-box").classList.add("hidden");
+      $("submit-answer-btn").classList.remove("hidden");
+      $("next-question-btn").classList.add("hidden");
+      $("answer-input").value = "";
+
+      const mcqBox = $("mcq-container");
+      const textBox = $("text-input-container");
+      mcqBox.innerHTML = "";
+
+      if (q.type === "MCQ" && Array.isArray(q.options) && q.options.length) {
+        mcqBox.classList.remove("hidden");
+        textBox.classList.add("hidden");
+        q.options.forEach((opt) => {
+          const b = document.createElement("button");
+          b.className = "option-btn";
+          b.textContent = opt;
+          b.addEventListener("click", () => {
+            document.querySelectorAll(".option-btn").forEach((el) => el.classList.remove("selected"));
+            b.classList.add("selected");
+            selectedOption = opt;
+          });
+          mcqBox.appendChild(b);
+        });
+      } else {
+        mcqBox.classList.add("hidden");
+        textBox.classList.remove("hidden");
+      }
+    }
+
+    $("speak-btn").addEventListener("click", () => {
+      const q = dailyQuestions[currentIndex];
+      if (q) speakText(q.question);
+    });
+
+    $("hint-btn").addEventListener("click", () => {
+      const q = dailyQuestions[currentIndex];
+      if (!q) return;
+      $("hint-box").textContent = `Hint: ${q.hint || "Focus on tense and sentence structure."}`;
+      $("hint-box").classList.remove("hidden");
+    });
+
+    $("save-word-btn").addEventListener("click", async () => {
+      const q = dailyQuestions[currentIndex];
+      if (!q) return;
+      const entry = { word: q.answer, meaning: q.explanation.slice(0, 120) };
+      userData.wordBank = [...(userData.wordBank || []), entry];
+      await updateDoc(doc(db, "users", currentUser.uid), { wordBank: arrayUnion(entry) });
+      renderDashboard();
+      showToast("Saved to Word Bank!");
+    });
+
+    $("submit-answer-btn").addEventListener("click", async () => {
+      const q = dailyQuestions[currentIndex];
+      const userAnswer = q.type === "MCQ" ? selectedOption : $("answer-input").value.trim();
+      if (!userAnswer) return showToast("Please provide an answer first.");
+
+      const isCorrect = userAnswer.toLowerCase() === (q.answer || "").toLowerCase();
+      userData.totalAnswered = (userData.totalAnswered || 0) + 1;
+      userData.todayCompleted = (userData.todayCompleted || 0) + 1;
+
+      if (isCorrect) {
+        userData.totalCorrect = (userData.totalCorrect || 0) + 1;
+      } else {
+        userData.mistakes = [
+          ...(userData.mistakes || []),
+          { question: q.question, userAnswer, correctAnswer: q.answer, explanation: q.explanation }
+        ];
+      }
+
+      if (userData.lastActiveDate !== todayKey() && userData.todayCompleted >= 30) {
+        userData.streak = (userData.streak || 0) + 1;
+        userData.lastActiveDate = todayKey();
+      }
+
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        totalAnswered: userData.totalAnswered,
+        totalCorrect: userData.totalCorrect,
+        todayCompleted: userData.todayCompleted,
+        streak: userData.streak,
+        lastActiveDate: userData.lastActiveDate,
+        mistakes: userData.mistakes
+      });
+
+      const fb = $("feedback-box");
+      fb.innerHTML = `<strong style="color:${isCorrect ? "var(--success)" : "var(--danger)"}">
+        ${isCorrect ? "Correct!" : "Not quite."}</strong> Correct Answer: <b>${q.answer}</b><br/><br/>
+        ${q.explanation}`;
+      fb.classList.remove("hidden");
+      $("submit-answer-btn").classList.add("hidden");
+      $("next-question-btn").classList.remove("hidden");
+      renderDashboard();
+    });
+
+    $("next-question-btn").addEventListener("click", () => {
+      currentIndex++;
+      loadQuestion();
+    });
+
+    // Mistakes & Word Bank Renderers
+    function renderMistakes() {
+      const box = $("mistakes-list");
+      const list = userData.mistakes || [];
+      if (!list.length) {
+        box.innerHTML = `<p style="color: var(--text-muted);">No mistakes recorded yet.</p>`;
+        return;
+      }
+      box.innerHTML = list.map((m) => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight: 500; margin-bottom: 4px;">${m.question}</div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">
+              Your answer: <span style="color:var(--danger)">${m.userAnswer}</span> •
+              Correct: <span style="color:var(--success)">${m.correctAnswer}</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--gold); margin-top: 4px;">${m.explanation}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    $("clear-mistakes-btn").addEventListener("click", async () => {
+      userData.mistakes = [];
+      await updateDoc(doc(db, "users", currentUser.uid), { mistakes: [] });
+      renderDashboard();
+      showToast("Mistakes cleared.");
+    });
+
+    function renderWordBank() {
+      const box = $("wordbank-list");
+      const list = userData.wordBank || [];
+      if (!list.length) {
+        box.innerHTML = `<p style="color: var(--text-muted);">Your personal word bank is empty.</p>`;
+        return;
+      }
+      box.innerHTML = list.map((w) => `
+        <div class="list-item">
+          <div>
+            <div style="font-weight: 600; color: var(--gold);">${w.word}</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">${w.meaning}</div>
+          </div>
+          <button onclick="window.__speak('${w.word.replace(/'/g, "\\'")}')">Listen</button>
+        </div>
+      `).join("");
+    }
+    window.__speak = speakText;
+
+    $("add-word-btn").addEventListener("click", async () => {
+      const word = $("new-word-input").value.trim();
+      const meaning = $("new-meaning-input").value.trim();
+      if (!word || !meaning) return showToast("Enter both word and meaning.");
+      const entry = { word, meaning };
+      userData.wordBank = [...(userData.wordBank || []), entry];
+      await updateDoc(doc(db, "users", currentUser.uid), { wordBank: arrayUnion(entry) });
+      $("new-word-input").value = "";
+      $("new-meaning-input").value = "";
+      renderDashboard();
+      showToast("Word added!");
+    });
+
+    // Admin Panel Logic
+    $("admin-toggle-btn").addEventListener("click", async () => {
+      const isShowingAdmin = !$("admin-view").classList.contains("hidden");
+      $("admin-view").classList.toggle("hidden", isShowingAdmin);
+      $("main-view").classList.toggle("hidden", !isShowingAdmin);
+      $("admin-toggle-btn").textContent = isShowingAdmin ? "Admin Panel" : "Back to App";
+      if (!isShowingAdmin) await loadAdminUsers();
+    });
+
+    $("push-topic-btn").addEventListener("click", async () => {
+      const topic = $("admin-topic-input").value.trim();
+      if (!topic) return;
+      globalSettings.customTopic = topic;
+      await setDoc(doc(db, "config", "global"), globalSettings, { merge: true });
+      $("topic-banner").textContent = `Today's Focus: ${topic}`;
+      showToast("Topic pushed to all users!");
+    });
+
+    $("save-quota-btn").addEventListener("click", async () => {
+      const val = parseInt($("admin-quota-input").value, 10);
+      if (!val || val < 1) return showToast("Enter a valid number.");
+      globalSettings.maxDailyCalls = val;
+      await setDoc(doc(db, "config", "global"), globalSettings, { merge: true });
+      showToast(`Daily quota updated to ${val} calls/user.`);
+    });
+
+    async function loadAdminUsers() {
+      const snap = await getDocs(collection(db, "users"));
+      const list = $("admin-users-list");
+      list.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const u = docSnap.data();
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `
+          <div>
+            <div style="font-weight: 600;">${u.name} <span style="color:var(--text-muted); font-size:0.8rem;">(${u.email})</span></div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+              Streak: ${u.streak || 0} • Answered: ${u.totalAnswered || 0} • Calls Today: ${u.todayCalls || 0} •
+              Status: <span style="color:${u.blocked ? "var(--danger)" : "var(--success)"}">${u.blocked ? "Blocked" : "Active"}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button data-action="toggle-block" data-uid="${u.uid}" data-blocked="${!!u.blocked}">
+              ${u.blocked ? "Unblock" : "Block"}
+            </button>
+            <button class="btn-danger" data-action="reset" data-uid="${u.uid}">Reset</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.uid;
+          if (btn.dataset.action === "toggle-block") {
+            const newState = btn.dataset.blocked !== "true";
+            await updateDoc(doc(db, "users", uid), { blocked: newState });
+            showToast(newState ? "User blocked." : "User unblocked.");
+          } else if (btn.dataset.action === "reset") {
+            await updateDoc(doc(db, "users", uid), {
+              streak: 0, totalAnswered: 0, totalCorrect: 0, todayCompleted: 0, mistakes: []
+            });
+            showToast("User progress reset.");
+          }
+          loadAdminUsers();
+        });
+      });
+    }
+  </script>
+</body>
+</html>
