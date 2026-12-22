@@ -54,6 +54,34 @@
     .btn-danger { border-color: rgba(224, 82, 82, 0.4); color: var(--danger); }
     .btn-danger:hover:not(:disabled) { background: rgba(224, 82, 82, 0.12); border-color: var(--danger); color: var(--danger); }
 
+    /* 3 Action Buttons Row (Same Size) */
+    .start-actions {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .start-action-btn {
+      min-width: 175px;
+      min-height: 54px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 16px;
+    }
+    .freeze-sub {
+      font-size: 0.68rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+    .btn-primary .freeze-sub {
+      color: rgba(0, 0, 0, 0.65);
+    }
+
     /* Auth Screen */
     .auth-screen {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -128,6 +156,7 @@
       .bento-grid { grid-template-columns: repeat(2, 1fr); }
       .span-4 { grid-column: span 2; }
       .options-grid { grid-template-columns: 1fr; }
+      .start-action-btn { width: 100%; }
     }
   </style>
 </head>
@@ -171,12 +200,12 @@
         <div class="card card-gold">
           <div class="stat-label">Streak</div>
           <div class="stat-value gold" id="stat-streak">0</div>
-          <div class="stat-sub" id="stat-freeze">1 Freeze Ready</div>
+          <div class="stat-sub" id="stat-freeze">2 remaining this month</div>
         </div>
         <div class="card">
           <div class="stat-label">Today's Progress</div>
           <div class="stat-value" id="stat-progress">0 / 30</div>
-          <div class="stat-sub" id="stat-level">Level: Beginner</div>
+          <div class="stat-sub" id="stat-level">Level: Beginner (0/600)</div>
         </div>
         <div class="card">
           <div class="stat-label">Accuracy</div>
@@ -202,8 +231,20 @@
         <div id="practice-start-box" style="text-align: center; padding: 30px 10px;">
           <h2 style="margin-bottom: 10px;">Ready for Today's 30?</h2>
           <p id="topic-banner" style="color: var(--gold); font-size: 0.9rem; margin-bottom: 20px;"></p>
-          <button id="generate-btn" class="btn-primary">Start Today's Session</button>
-          <button id="use-freeze-btn" style="margin-left: 8px;">Use Streak Freeze</button>
+          <div class="start-actions">
+            <button id="generate-btn" class="btn-primary start-action-btn">
+              <span>Start Today's Session</span>
+              <span class="freeze-sub">Mixed Random Daily</span>
+            </button>
+            <button id="level-up-btn" class="start-action-btn" style="border-color: var(--border-gold); color: var(--gold);">
+              <span>Level Up</span>
+              <span class="freeze-sub" id="levelup-sub">0 / 600 Mastered</span>
+            </button>
+            <button id="use-freeze-btn" class="start-action-btn">
+              <span>Freeze Streak</span>
+              <span class="freeze-sub" id="freeze-btn-sub">2 remaining this month</span>
+            </button>
+          </div>
         </div>
 
         <div id="question-box" class="hidden">
@@ -213,10 +254,11 @@
               <span class="badge" id="q-type" style="margin-left: 6px;">MCQ</span>
               <span class="badge" id="q-difficulty" style="margin-left: 6px;">Easy</span>
             </div>
-            <div style="display: flex; gap: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button id="speak-btn" title="Listen pronunciation">Listen</button>
               <button id="hint-btn">Smart Hint</button>
               <button id="save-word-btn">+ Word Bank</button>
+              <button id="exit-quiz-btn">Exit</button>
             </div>
           </div>
 
@@ -235,6 +277,7 @@
 
           <div class="toolbar">
             <button id="submit-answer-btn" class="btn-primary">Check Answer</button>
+            <button id="skip-question-btn">Skip</button>
             <button id="next-question-btn" class="hidden">Next Question →</button>
           </div>
         </div>
@@ -310,8 +353,9 @@
       appId: "1:290900852161:web:dd4f77570fa574a8ea4340"
     };
 
-    const WORKER_URL = "https://vabko-api.ir-vaibhav9.workers.dev";
     const ADMIN_EMAIL = "ir.vaibhav9@gmail.com";
+    const BEGINNER_TARGET = 600;
+    const MONTHLY_FREEZE_LIMIT = 2;
     // =========================================================================
 
     const app = initializeApp(firebaseConfig);
@@ -321,8 +365,11 @@
 
     let currentUser = null;
     let userData = null;
+    let questionBank = { Beginner: [], Intermediate: [], Mastery: [] };
+    let currentMode = "daily"; // "daily" | "levelup"
     let dailyQuestions = [];
     let currentIndex = 0;
+    let currentQuestion = null;
     let selectedOption = null;
     let globalSettings = { customTopic: "Daily Conversational & Workplace English", maxDailyCalls: 5 };
 
@@ -335,6 +382,7 @@
       setTimeout(() => t.classList.remove("show"), 3000);
     };
     const todayKey = () => new Date().toISOString().slice(0, 10);
+    const monthKey = () => new Date().toISOString().slice(0, 7); // e.g. "2026-12"
 
     // Web Speech API Pronunciation
     const speakText = (text) => {
@@ -345,6 +393,25 @@
       utter.rate = 0.92;
       window.speechSynthesis.speak(utter);
     };
+
+    // Load local static question bank (questions.json)
+    async function loadQuestionBank() {
+      try {
+        const res = await fetch("./questions.json");
+        if (!res.ok) throw new Error("Failed to load questions.json");
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          questionBank.Beginner = data;
+        } else {
+          questionBank.Beginner = data.Beginner || [];
+          questionBank.Intermediate = data.Intermediate || [];
+          questionBank.Mastery = data.Mastery || [];
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("questions.json load nahi hui!");
+      }
+    }
 
     // Auth Listeners
     $("google-login-btn").addEventListener("click", () => signInWithPopup(auth, provider));
@@ -364,6 +431,7 @@
 
       currentUser = user;
       $("auth-view").classList.add("hidden");
+      await loadQuestionBank();
       await loadGlobalSettings();
       await ensureUserDocument(user);
 
@@ -393,6 +461,8 @@
     async function ensureUserDocument(user) {
       const ref = doc(db, "users", user.uid);
       const snap = await getDoc(ref);
+      const currentMonth = monthKey();
+
       if (!snap.exists()) {
         userData = {
           uid: user.uid,
@@ -400,9 +470,13 @@
           email: user.email,
           blocked: false,
           streak: 0,
-          freezeAvailable: true,
+          freezeMonth: currentMonth,
+          freezesLeft: MONTHLY_FREEZE_LIMIT,
+          lastFreezeDate: "",
           lastActiveDate: "",
           level: "Beginner",
+          masteredIds: [],
+          retryIds: [],
           totalAnswered: 0,
           totalCorrect: 0,
           todayDate: todayKey(),
@@ -415,24 +489,60 @@
         await setDoc(ref, userData);
       } else {
         userData = snap.data();
+        const updates = {};
+
+        // Ensure new fields exist on old users
+        if (!Array.isArray(userData.masteredIds)) { userData.masteredIds = []; updates.masteredIds = []; }
+        if (!Array.isArray(userData.retryIds)) { userData.retryIds = []; updates.retryIds = []; }
+
+        // Auto-reset Streak Freeze on 1st of every new month
+        if (userData.freezeMonth !== currentMonth || typeof userData.freezesLeft !== "number") {
+          userData.freezeMonth = currentMonth;
+          userData.freezesLeft = MONTHLY_FREEZE_LIMIT;
+          updates.freezeMonth = currentMonth;
+          updates.freezesLeft = MONTHLY_FREEZE_LIMIT;
+        }
+
+        // Daily reset
         if (userData.todayDate !== todayKey()) {
           userData.todayDate = todayKey();
           userData.todayCalls = 0;
           userData.todayCompleted = 0;
-          await updateDoc(ref, { todayDate: todayKey(), todayCalls: 0, todayCompleted: 0 });
+          updates.todayDate = todayKey();
+          updates.todayCalls = 0;
+          updates.todayCompleted = 0;
+        }
+
+        // Level unlock check (600 / 600 Beginner mastered)
+        if (userData.masteredIds.length >= BEGINNER_TARGET && userData.level === "Beginner") {
+          userData.level = "Intermediate";
+          updates.level = "Intermediate";
+        }
+
+        if (Object.keys(updates).length > 0) {
+          await updateDoc(ref, updates);
         }
       }
     }
 
     function renderDashboard() {
+      const freezesLeft = typeof userData.freezesLeft === "number" ? userData.freezesLeft : MONTHLY_FREEZE_LIMIT;
+      const masteredCount = (userData.masteredIds || []).length;
+
       $("stat-streak").textContent = userData.streak || 0;
-      $("stat-freeze").textContent = userData.freezeAvailable ? "1 Freeze Ready" : "Freeze Used (Weekly)";
+      $("stat-freeze").textContent = `${freezesLeft} remaining this month`;
+      $("freeze-btn-sub").textContent = `${freezesLeft} remaining this month`;
+      $("use-freeze-btn").disabled = freezesLeft <= 0 || userData.lastFreezeDate === todayKey();
+
       $("stat-progress").textContent = `${userData.todayCompleted || 0} / 30`;
-      $("stat-level").textContent = `Level: ${userData.level || "Beginner"}`;
+      $("stat-level").textContent = `Level: ${userData.level || "Beginner"} (${masteredCount}/${BEGINNER_TARGET})`;
+      $("levelup-sub").textContent = `${masteredCount} / ${BEGINNER_TARGET} Mastered`;
+
       const acc = userData.totalAnswered ? Math.round((userData.totalCorrect / userData.totalAnswered) * 100) : 0;
       $("stat-accuracy").textContent = `${acc}%`;
       $("stat-mistakes").textContent = `${(userData.mistakes || []).length} Mistakes`;
       $("stat-words").textContent = (userData.wordBank || []).length;
+
       renderMistakes();
       renderWordBank();
     }
@@ -449,109 +559,123 @@
       });
     });
 
-    // Streak Freeze
+    // Streak Freeze (2 per month, auto-reset on 1st)
     $("use-freeze-btn").addEventListener("click", async () => {
-      if (!userData.freezeAvailable) return showToast("Weekly Streak Freeze already used.");
-      userData.freezeAvailable = false;
+      const currentMonth = monthKey();
+      if (userData.freezeMonth !== currentMonth) {
+        userData.freezeMonth = currentMonth;
+        userData.freezesLeft = MONTHLY_FREEZE_LIMIT;
+      }
+      if ((userData.freezesLeft || 0) <= 0) {
+        return showToast("Is mahine ke dono Freeze use ho chuke hain.");
+      }
+      if (userData.lastFreezeDate === todayKey()) {
+        return showToast("Aaj ke liye Streak Freeze pehle hi active hai.");
+      }
+
+      userData.freezesLeft -= 1;
+      userData.lastFreezeDate = todayKey();
       userData.lastActiveDate = todayKey();
-      await updateDoc(doc(db, "users", currentUser.uid), { freezeAvailable: false, lastActiveDate: todayKey() });
+
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        freezeMonth: userData.freezeMonth,
+        freezesLeft: userData.freezesLeft,
+        lastFreezeDate: userData.lastFreezeDate,
+        lastActiveDate: userData.lastActiveDate
+      });
+
       renderDashboard();
-      showToast("Streak Freeze activated! Your streak is safe.");
+      showToast(`Streak Freeze activated! ${userData.freezesLeft} remaining this month.`);
     });
 
-    // Generate 30 Daily Questions via Cloudflare Worker
-    $("generate-btn").addEventListener("click", async () => {
-      if ((userData.todayCalls || 0) >= (globalSettings.maxDailyCalls || 5)) {
-        return showToast("Daily quota reached. Come back tomorrow!");
+    // Shuffle helper
+    const shuffle = (arr) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
+      return copy;
+    };
 
-      const btn = $("generate-btn");
-      btn.disabled = true;
-      btn.textContent = "Generating 30 Questions...";
+    // DAILY MODE: Mixed random 30 questions from questions.json
+    $("generate-btn").addEventListener("click", () => {
+      const mixedPool = [
+        ...(questionBank.Beginner || []),
+        ...(questionBank.Intermediate || []),
+        ...(questionBank.Mastery || [])
+      ];
+      if (!mixedPool.length) return showToast("questions.json mein sawaal nahi mile!");
 
-    try {
-        const isBeginner = (userData.level || "Beginner").toLowerCase() === "beginner";
+      currentMode = "daily";
+      dailyQuestions = shuffle(mixedPool).slice(0, 30);
+      currentIndex = 0;
 
-        const prompt = isBeginner
-          ? `Generate exactly 10 English learning questions for an absolute Beginner Indian learner who understands Hindi/Hinglish.
-STRICT RULES:
-- ALL 10 questions MUST be type "MCQ" ONLY.
-- 8 "Easy" and 2 "Medium" (zero "Hard").
-- NO corporate jargon. Use everyday simple words (is/am/are, was/were, have/has, do/does, go/eat/come/work/talk, basic greetings).
-- Write clear simple English or short Hinglish context.
-- Topic focus: "${globalSettings.customTopic}".
-- Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"), difficulty ("Easy"|"Medium"), question (string), options (4 short strings), answer (exact string), hint (short Hinglish clue), explanation (simple Hinglish explanation).`
-          : `Generate exactly 10 English learning questions for an Indian learner at ${userData.level} level.
-Topic focus: "${globalSettings.customTopic}".
-Mix types: 5 MCQ, 3 Fill-in-the-blank, 2 Written Translation (Hinglish to English).
-Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"|"Fill"|"Translation"), difficulty ("Easy"|"Medium"|"Hard"), question (string), options (4 strings for MCQ, empty array otherwise), answer (exact string), hint (short Hinglish clue), explanation (clear Hinglish explanation).`;
+      $("practice-start-box").classList.add("hidden");
+      $("question-box").classList.remove("hidden");
+      loadQuestion();
+    });
 
-        // Auto-retry logic (up to 3 attempts) for 503 / temporary overload
-        let data = null;
-        let lastErr = null;
-        for (let attempt = 1; attempt <= 3; attempt++) {
-          btn.textContent = attempt === 1
-            ? "Generating 10 Questions..."
-            : `Server busy, retrying (${attempt}/3)...`;
+    // LEVEL UP MODE: Unlimited progress through all 600 Beginner questions (no daily limit)
+    $("level-up-btn").addEventListener("click", () => {
+      if (!questionBank.Beginner.length) return showToast("questions.json load nahi hui!");
 
-          const res = await fetch(WORKER_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt })
-          });
+      currentMode = "levelup";
+      $("practice-start-box").classList.add("hidden");
+      $("question-box").classList.remove("hidden");
+      loadQuestion();
+    });
 
-          if (res.ok) {
-            data = await res.json();
-            break;
-          }
+    function pickNextLevelUpQuestion() {
+      const masteredSet = new Set(userData.masteredIds || []);
+      const retrySet = new Set(userData.retryIds || []);
+      const unmastered = questionBank.Beginner.filter((q) => !masteredSet.has(q.id));
 
-          lastErr = new Error(`Worker error: ${res.status}`);
-          if (res.status === 503 || res.status === 429) {
-            await new Promise((r) => setTimeout(r, 2000 * attempt));
-          } else {
-            throw lastErr;
-          }
-        }
+      if (unmastered.length === 0) return null;
 
-        if (!data) throw lastErr || new Error("Worker request failed");
+      const retryPool = unmastered.filter((q) => retrySet.has(q.id));
+      const pool = retryPool.length > 0 && Math.random() < 0.5 ? retryPool : unmastered;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
 
-        const rawText = typeof data === "string" ? data : (data.text || JSON.stringify(data));
-        const jsonMatch = rawText.match(/\[[\s\S]*\]/);
-        dailyQuestions = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
-
-        userData.todayCalls = (userData.todayCalls || 0) + 1;
-        await updateDoc(doc(db, "users", currentUser.uid), { todayCalls: userData.todayCalls });
-
-        currentIndex = 0;
-        $("practice-start-box").classList.add("hidden");
-        $("question-box").classList.remove("hidden");
-        loadQuestion();
-      } catch (err) {
-        console.error(err);
-        showToast("Server abhi busy hai, 1 min baad try kar.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Start Today's Session";
-      }
+    $("exit-quiz-btn").addEventListener("click", () => {
+      $("question-box").classList.add("hidden");
+      $("practice-start-box").classList.remove("hidden");
+      renderDashboard();
     });
 
     function loadQuestion() {
-      const q = dailyQuestions[currentIndex];
-      if (!q) {
-        showToast("Session complete! Great job.");
-        $("question-box").classList.add("hidden");
-        $("practice-start-box").classList.remove("hidden");
-        return;
+      if (currentMode === "levelup") {
+        currentQuestion = pickNextLevelUpQuestion();
+        if (!currentQuestion) {
+          showToast("🎉 Poore 600 / 600 Beginner sawaal Master ho gaye! Intermediate unlocked.");
+          $("question-box").classList.add("hidden");
+          $("practice-start-box").classList.remove("hidden");
+          renderDashboard();
+          return;
+        }
+        $("q-counter").textContent = `Level Up • ${(userData.masteredIds || []).length} / ${BEGINNER_TARGET}`;
+      } else {
+        currentQuestion = dailyQuestions[currentIndex];
+        if (!currentQuestion) {
+          showToast("Daily session complete! Great job.");
+          $("question-box").classList.add("hidden");
+          $("practice-start-box").classList.remove("hidden");
+          renderDashboard();
+          return;
+        }
+        $("q-counter").textContent = `Q ${currentIndex + 1} / ${dailyQuestions.length}`;
       }
 
+      const q = currentQuestion;
       selectedOption = null;
-      $("q-counter").textContent = `Q ${currentIndex + 1} / ${dailyQuestions.length}`;
       $("q-type").textContent = q.type || "MCQ";
-      $("q-difficulty").textContent = q.difficulty || "Medium";
+      $("q-difficulty").textContent = q.difficulty || "Easy";
       $("q-text").textContent = q.question;
       $("hint-box").classList.add("hidden");
       $("feedback-box").classList.add("hidden");
       $("submit-answer-btn").classList.remove("hidden");
+      $("skip-question-btn").classList.remove("hidden");
       $("next-question-btn").classList.add("hidden");
       $("answer-input").value = "";
 
@@ -580,56 +704,98 @@ Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"|"Fill"|"Tra
     }
 
     $("speak-btn").addEventListener("click", () => {
-      const q = dailyQuestions[currentIndex];
-      if (q) speakText(q.question);
+      if (currentQuestion) speakText(currentQuestion.question);
     });
 
     $("hint-btn").addEventListener("click", () => {
-      const q = dailyQuestions[currentIndex];
-      if (!q) return;
-      $("hint-box").textContent = `Hint: ${q.hint || "Focus on tense and sentence structure."}`;
+      if (!currentQuestion) return;
+      $("hint-box").textContent = `Hint: ${currentQuestion.hint || "Focus on tense and sentence structure."}`;
       $("hint-box").classList.remove("hidden");
     });
 
     $("save-word-btn").addEventListener("click", async () => {
-      const q = dailyQuestions[currentIndex];
-      if (!q) return;
-      const entry = { word: q.answer, meaning: q.explanation.slice(0, 120) };
+      if (!currentQuestion) return;
+      const entry = { word: currentQuestion.answer, meaning: (currentQuestion.explanation || "").slice(0, 120) };
       userData.wordBank = [...(userData.wordBank || []), entry];
       await updateDoc(doc(db, "users", currentUser.uid), { wordBank: arrayUnion(entry) });
       renderDashboard();
       showToast("Saved to Word Bank!");
     });
 
+    $("skip-question-btn").addEventListener("click", async () => {
+      if (!currentQuestion) return;
+      if (currentMode === "levelup" && currentQuestion.id) {
+        if (!userData.retryIds.includes(currentQuestion.id)) {
+          userData.retryIds.push(currentQuestion.id);
+          await updateDoc(doc(db, "users", currentUser.uid), { retryIds: userData.retryIds });
+        }
+        showToast("Skipped — yeh sawaal baad mein wapas aayega.");
+      } else {
+        currentIndex++;
+      }
+      loadQuestion();
+    });
+
     $("submit-answer-btn").addEventListener("click", async () => {
-      const q = dailyQuestions[currentIndex];
+      const q = currentQuestion;
+      if (!q) return;
       const userAnswer = q.type === "MCQ" ? selectedOption : $("answer-input").value.trim();
       if (!userAnswer) return showToast("Please provide an answer first.");
 
       const isCorrect = userAnswer.toLowerCase() === (q.answer || "").toLowerCase();
       userData.totalAnswered = (userData.totalAnswered || 0) + 1;
-      userData.todayCompleted = (userData.todayCompleted || 0) + 1;
+
+      if (currentMode === "daily") {
+        userData.todayCompleted = (userData.todayCompleted || 0) + 1;
+      }
 
       if (isCorrect) {
         userData.totalCorrect = (userData.totalCorrect || 0) + 1;
+        if (currentMode === "levelup" && q.id) {
+          if (!userData.masteredIds.includes(q.id)) {
+            userData.masteredIds.push(q.id);
+          }
+          userData.retryIds = (userData.retryIds || []).filter((id) => id !== q.id);
+          if (userData.masteredIds.length >= BEGINNER_TARGET && userData.level === "Beginner") {
+            userData.level = "Intermediate";
+            showToast("🎉 Intermediate Level Unlocked!");
+          }
+        }
       } else {
         userData.mistakes = [
           ...(userData.mistakes || []),
           { question: q.question, userAnswer, correctAnswer: q.answer, explanation: q.explanation }
         ];
+        if (currentMode === "levelup" && q.id && !userData.retryIds.includes(q.id)) {
+          userData.retryIds.push(q.id);
+        }
       }
 
-      if (userData.lastActiveDate !== todayKey() && userData.todayCompleted >= 30) {
+      // Highlight MCQ buttons
+      if (q.type === "MCQ") {
+        document.querySelectorAll(".option-btn").forEach((btn) => {
+          btn.disabled = true;
+          if (btn.textContent === q.answer) btn.classList.add("correct");
+          else if (btn.textContent === selectedOption && !isCorrect) btn.classList.add("wrong");
+        });
+      }
+
+      // Daily streak increment
+      if (currentMode === "daily" && userData.lastActiveDate !== todayKey() && userData.todayCompleted >= 30) {
         userData.streak = (userData.streak || 0) + 1;
         userData.lastActiveDate = todayKey();
       }
 
+      // Live auto-save on every answer
       await updateDoc(doc(db, "users", currentUser.uid), {
         totalAnswered: userData.totalAnswered,
         totalCorrect: userData.totalCorrect,
         todayCompleted: userData.todayCompleted,
         streak: userData.streak,
         lastActiveDate: userData.lastActiveDate,
+        level: userData.level,
+        masteredIds: userData.masteredIds,
+        retryIds: userData.retryIds,
         mistakes: userData.mistakes
       });
 
@@ -639,12 +805,13 @@ Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"|"Fill"|"Tra
         ${q.explanation}`;
       fb.classList.remove("hidden");
       $("submit-answer-btn").classList.add("hidden");
+      $("skip-question-btn").classList.add("hidden");
       $("next-question-btn").classList.remove("hidden");
       renderDashboard();
     });
 
     $("next-question-btn").addEventListener("click", () => {
-      currentIndex++;
+      if (currentMode === "daily") currentIndex++;
       loadQuestion();
     });
 
@@ -747,7 +914,7 @@ Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"|"Fill"|"Tra
           <div>
             <div style="font-weight: 600;">${u.name} <span style="color:var(--text-muted); font-size:0.8rem;">(${u.email})</span></div>
             <div style="font-size: 0.8rem; color: var(--text-muted);">
-              Streak: ${u.streak || 0} • Answered: ${u.totalAnswered || 0} • Calls Today: ${u.todayCalls || 0} •
+              Streak: ${u.streak || 0} • Mastered: ${(u.masteredIds || []).length}/600 • Freezes: ${u.freezesLeft ?? 2}/2 •
               Status: <span style="color:${u.blocked ? "var(--danger)" : "var(--success)"}">${u.blocked ? "Blocked" : "Active"}</span>
             </div>
           </div>
@@ -770,7 +937,8 @@ Return ONLY a strict JSON array of 10 objects with keys: type ("MCQ"|"Fill"|"Tra
             showToast(newState ? "User blocked." : "User unblocked.");
           } else if (btn.dataset.action === "reset") {
             await updateDoc(doc(db, "users", uid), {
-              streak: 0, totalAnswered: 0, totalCorrect: 0, todayCompleted: 0, mistakes: []
+              streak: 0, totalAnswered: 0, totalCorrect: 0, todayCompleted: 0,
+              masteredIds: [], retryIds: [], level: "Beginner", mistakes: []
             });
             showToast("User progress reset.");
           }
