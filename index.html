@@ -330,7 +330,7 @@
           <div class="start-actions">
             <button id="generate-btn" class="btn-primary start-action-btn">
               <span>Start Today's Session</span>
-              <span class="freeze-sub" id="daily-btn-sub">Mixed Random Daily</span>
+              <span class="freeze-sub" id="daily-btn-sub">Premium Only</span>
             </button>
             <button id="level-up-btn" class="start-action-btn" style="border-color: var(--border-gold); color: var(--gold);">
               <span>Level Up</span>
@@ -611,12 +611,20 @@
       }
     }
 
-    // Web Speech API Pronunciation
+    // Web Speech API Pronunciation (Indian English / Hindi fallback)
     const speakText = (text) => {
       if (!("speechSynthesis" in window)) return showToast("Speech API not supported in this browser.");
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
+      const voices = window.speechSynthesis.getVoices();
+
+      const preferredVoice =
+        voices.find((v) => v.lang === "en-IN") ||
+        voices.find((v) => v.lang === "hi-IN") ||
+        voices.find((v) => v.lang && v.lang.startsWith("en-"));
+
+      utter.lang = preferredVoice ? preferredVoice.lang : "en-IN";
+      if (preferredVoice) utter.voice = preferredVoice;
       utter.rate = 0.92;
       window.speechSynthesis.speak(utter);
     };
@@ -666,7 +674,7 @@
       await loadGlobalSettings();
       await ensureUserDocument(user);
 
-      if (userData.blocked) {
+      if (userData.blocked && !isAdmin()) {
         $("blocked-view").classList.remove("hidden");
         return;
       }
@@ -675,11 +683,7 @@
       $("main-view").classList.remove("hidden");
       $("user-label").textContent = user.displayName || user.email;
 
-      if (isAdmin()) {
-        $("admin-toggle-btn").classList.remove("hidden");
-      } else {
-        $("admin-toggle-btn").classList.add("hidden");
-      }
+      $("admin-toggle-btn").classList.toggle("hidden", !isAdmin());
 
       renderDashboard();
       renderPrivateUserOverlays();
@@ -735,9 +739,9 @@
           userData.isPremium = adminDefaultPro;
           updates.isPremium = adminDefaultPro;
         }
-        if (adminDefaultPro && !userData.isPremium) {
-          userData.isPremium = true;
-          updates.isPremium = true;
+        if (adminDefaultPro) {
+          if (!userData.isPremium) { userData.isPremium = true; updates.isPremium = true; }
+          if (userData.blocked) { userData.blocked = false; updates.blocked = false; }
         }
 
         const cleanedHistory = pruneDailyHistory(userData.dailyHistory);
@@ -774,7 +778,7 @@
         if (userData.isPremium && !userData.premiumUnlockNotified) {
           updates.premiumUnlockNotified = true;
           userData.premiumUnlockNotified = true;
-          showToast("★ Premium unlocked! Unlimited daily sessions are now active.");
+          showToast("★ Premium unlocked! Daily Practice (30/day) is now active.");
         }
 
         if (Object.keys(updates).length > 0) {
@@ -784,17 +788,19 @@
     }
 
     function renderDashboard() {
+      const admin = isAdmin();
+      const pro = hasPremiumAccess();
       const freezesLeft = typeof userData.freezesLeft === "number" ? userData.freezesLeft : MONTHLY_FREEZE_LIMIT;
       const masteredCount = (userData.masteredIds || []).length;
-      const pro = hasPremiumAccess();
+      const todayDone = (userData.todayDate === todayKey()) ? (userData.todayCompleted || 0) : 0;
 
       $("header-pro-badge").classList.toggle("hidden", !pro);
       $("stat-streak").textContent = userData.streak || 0;
-      $("stat-freeze").textContent = `${freezesLeft} remaining this month`;
-      $("freeze-btn-sub").textContent = `${freezesLeft} remaining this month`;
-      $("use-freeze-btn").disabled = freezesLeft <= 0 || userData.lastFreezeDate === todayKey();
+      $("stat-freeze").textContent = admin ? "Unlimited (Admin)" : `${freezesLeft} remaining this month`;
+      $("freeze-btn-sub").textContent = admin ? "Unlimited (Admin)" : `${freezesLeft} remaining this month`;
+      $("use-freeze-btn").disabled = !admin && (freezesLeft <= 0 || userData.lastFreezeDate === todayKey());
 
-      $("stat-progress").textContent = `${userData.todayCompleted || 0} / ${DAILY_FREE_LIMIT}`;
+      $("stat-progress").textContent = admin ? `${todayDone} / ∞` : `${todayDone} / ${DAILY_FREE_LIMIT}`;
       $("stat-level").textContent = `Level: ${userData.level || "Beginner"} (${masteredCount}/${BEGINNER_TARGET})`;
       $("levelup-sub").textContent = `${masteredCount} / ${BEGINNER_TARGET} Mastered`;
 
@@ -803,9 +809,15 @@
       $("stat-mistakes").textContent = `${(userData.mistakes || []).length} Mistakes`;
       $("stat-words").textContent = (userData.wordBank || []).length;
 
-      $("daily-btn-sub").textContent = pro
-        ? "PRO Active • Unlimited Daily"
-        : ((userData.todayCompleted || 0) >= DAILY_FREE_LIMIT ? "30/30 Done • PRO Required" : "Mixed Random Daily");
+      if (admin) {
+        $("daily-btn-sub").textContent = "Admin • Unlimited Daily";
+      } else if (!pro) {
+        $("daily-btn-sub").textContent = "Locked • Premium Only";
+      } else if (todayDone >= DAILY_FREE_LIMIT) {
+        $("daily-btn-sub").textContent = "30/30 Done • Use Level Up";
+      } else {
+        $("daily-btn-sub").textContent = `PRO Active • ${DAILY_FREE_LIMIT - todayDone} left today`;
+      }
 
       renderMistakes();
       renderWordBank();
@@ -864,21 +876,25 @@
     // Profile View
     function openProfileView() {
       if (!userData) return;
+      const admin = isAdmin();
       const masteredCount = (userData.masteredIds || []).length;
       const acc = userData.totalAnswered ? Math.round((userData.totalCorrect / userData.totalAnswered) * 100) : 0;
       const pro = hasPremiumAccess();
+      const todayDone = (userData.todayDate === todayKey()) ? (userData.todayCompleted || 0) : 0;
 
       $("profile-name").textContent = userData.name || currentUser.displayName || "Learner";
       $("profile-email").textContent = userData.email || currentUser.email || "";
-      $("profile-plan-badge").textContent = pro ? "★ PRO" : "FREE";
-      $("profile-plan-desc").textContent = pro
-        ? "Plan: Premium — First 30 free + unlimited extra daily sessions."
-        : "Plan: Free — First 30 daily questions free. Level Up stays free & unlimited.";
+      $("profile-plan-badge").textContent = admin ? "ADMIN" : (pro ? "★ PRO" : "FREE");
+      $("profile-plan-desc").textContent = admin
+        ? "Plan: Admin — Unlimited Daily & Level Up access."
+        : (pro
+            ? "Plan: Premium — 30 Daily questions/day + auto-shift to Level Up."
+            : "Plan: Free — Level Up is free & unlimited. Daily Practice requires Premium.");
 
       $("profile-mastered").textContent = `${masteredCount} / ${BEGINNER_TARGET}`;
       $("profile-attempted").textContent = userData.totalAnswered || 0;
       $("profile-accuracy").textContent = `${acc}% Accuracy`;
-      $("profile-today").textContent = `${userData.todayCompleted || 0} / ${DAILY_FREE_LIMIT}`;
+      $("profile-today").textContent = admin ? `${todayDone} / ∞` : `${todayDone} / ${DAILY_FREE_LIMIT}`;
       $("profile-streak").textContent = `Streak: ${userData.streak || 0}`;
 
       const cleaned = pruneDailyHistory(userData.dailyHistory);
@@ -935,6 +951,17 @@
 
     // Streak Freeze
     $("use-freeze-btn").addEventListener("click", async () => {
+      if (isAdmin()) {
+        userData.lastFreezeDate = todayKey();
+        userData.lastActiveDate = todayKey();
+        await safeUpdateUserDoc(currentUser.uid, {
+          lastFreezeDate: userData.lastFreezeDate,
+          lastActiveDate: userData.lastActiveDate
+        });
+        renderDashboard();
+        return showToast("Streak Freeze activated (Admin: Unlimited).");
+      }
+
       const currentMonth = monthKey();
       if (userData.freezeMonth !== currentMonth) {
         userData.freezeMonth = currentMonth;
@@ -967,10 +994,17 @@
       return copy;
     };
 
-    // DAILY MODE: First 30 free; extra/random sessions after 30 require Premium
+    // DAILY MODE: Strictly Premium/Admin only. After 30, non-admin auto-shifts to Level Up.
     $("generate-btn").addEventListener("click", () => {
-      if ((userData.todayCompleted || 0) >= DAILY_FREE_LIMIT && !hasPremiumAccess()) {
-        return showToast("30/30 daily questions done! Extra daily sessions require Admin-granted Premium.");
+      if (!hasPremiumAccess()) {
+        return showToast("Daily Practice sirf Premium members ke liye hai. Level Up free & unlimited hai!");
+      }
+
+      const todayDone = (userData.todayDate === todayKey()) ? (userData.todayCompleted || 0) : 0;
+      if (!isAdmin() && todayDone >= DAILY_FREE_LIMIT) {
+        showToast("Aaj ke 30 Daily complete! Ab Level Up mode open kar diya.");
+        $("level-up-btn").click();
+        return;
       }
 
       const mixedPool = [
@@ -981,7 +1015,8 @@
       if (!mixedPool.length) return showToast("questions.json mein sawaal nahi mile!");
 
       currentMode = "daily";
-      dailyQuestions = shuffle(mixedPool).slice(0, DAILY_FREE_LIMIT);
+      const remaining = isAdmin() ? DAILY_FREE_LIMIT : Math.max(1, DAILY_FREE_LIMIT - todayDone);
+      dailyQuestions = shuffle(mixedPool).slice(0, remaining);
       currentIndex = 0;
 
       $("practice-start-box").classList.add("hidden");
@@ -1026,12 +1061,11 @@
         }
         $("q-counter").textContent = `Level Up • ${(userData.masteredIds || []).length} / ${BEGINNER_TARGET}`;
       } else {
-        if ((userData.todayCompleted || 0) >= DAILY_FREE_LIMIT && !hasPremiumAccess()) {
-          showToast("30/30 daily limit reached. Premium required for extra sessions.");
-          $("question-box").classList.add("hidden");
-          $("practice-start-box").classList.remove("hidden");
-          renderDashboard();
-          return;
+        const todayDone = (userData.todayDate === todayKey()) ? (userData.todayCompleted || 0) : 0;
+        if (!isAdmin() && todayDone >= DAILY_FREE_LIMIT) {
+          showToast("Aaj ke 30 Daily complete! Level Up mode mein shift ho rahe hain.");
+          currentMode = "levelup";
+          return loadQuestion();
         }
         currentQuestion = dailyQuestions[currentIndex];
         if (!currentQuestion) {
@@ -1123,6 +1157,7 @@
       userData.totalAnswered = (userData.totalAnswered || 0) + 1;
 
       if (currentMode === "daily") {
+        userData.todayDate = todayKey();
         userData.todayCompleted = (userData.todayCompleted || 0) + 1;
         const hist = pruneDailyHistory(userData.dailyHistory);
         const key = todayKey();
@@ -1169,6 +1204,7 @@
       await safeUpdateUserDoc(currentUser.uid, {
         totalAnswered: userData.totalAnswered,
         totalCorrect: userData.totalCorrect,
+        todayDate: userData.todayDate || todayKey(),
         todayCompleted: userData.todayCompleted,
         dailyHistory: userData.dailyHistory,
         streak: userData.streak,
@@ -1191,7 +1227,15 @@
     });
 
     $("next-question-btn").addEventListener("click", () => {
-      if (currentMode === "daily") currentIndex++;
+      if (currentMode === "daily") {
+        if (!isAdmin() && (userData.todayCompleted || 0) >= DAILY_FREE_LIMIT) {
+          showToast("Aaj ke 30 Daily complete! Ab Level Up mode chal raha hai.");
+          currentMode = "levelup";
+          loadQuestion();
+          return;
+        }
+        currentIndex++;
+      }
       loadQuestion();
     });
 
@@ -1290,13 +1334,16 @@
       const snap = await getDocs(collection(db, "users"));
       const list = $("admin-users-list");
       list.innerHTML = "";
+      const today = todayKey();
 
       snap.forEach((docSnap) => {
         const u = docSnap.data();
         const uid = docSnap.id;
-        const isPro = u.isPremium === true || (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const isRowAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const isPro = isRowAdmin || u.isPremium === true;
         const hist = pruneDailyHistory(u.dailyHistory);
         const daily7dAttempted = Object.values(hist).reduce((sum, d) => sum + (d.attempted || 0), 0);
+        const todayCount = (u.todayDate === today) ? (u.todayCompleted || 0) : 0;
 
         const row = document.createElement("div");
         row.className = "list-item";
@@ -1305,24 +1352,28 @@
             <div style="font-weight: 600;">
               ${escapeHtml(u.name || "Learner")}
               <span style="color:var(--text-muted); font-size:0.8rem;">(${escapeHtml(u.email || uid)})</span>
-              <span class="badge" style="margin-left:6px;">${isPro ? "PRO" : "FREE"}</span>
+              <span class="badge" style="margin-left:6px;">${isRowAdmin ? "ADMIN" : (isPro ? "PRO" : "FREE")}</span>
             </div>
             <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
               Streak: ${u.streak || 0} • Mastered: ${(u.masteredIds || []).length}/600 •
-              Today: <b>${u.todayCompleted || 0}/30</b> • 7d Daily: <b>${daily7dAttempted}</b> •
-              Freezes: ${u.freezesLeft ?? 2}/2 •
+              Today: <b>${isRowAdmin ? `${todayCount}/∞` : `${todayCount}/30`}</b> • 7d Daily: <b>${daily7dAttempted}</b> •
+              Freezes: ${isRowAdmin ? "∞" : `${u.freezesLeft ?? 2}/2`} •
               Status: <span style="color:${u.blocked ? "var(--danger)" : "var(--success)"}">${u.blocked ? "Blocked" : "Active"}</span>
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button data-action="toggle-pro" data-uid="${escapeHtml(uid)}" data-pro="${isPro}" class="${isPro ? "" : "btn-primary"}">
-              ${isPro ? "Revoke Premium" : "Grant Premium"}
-            </button>
+            ${isRowAdmin ? "" : `
+              <button data-action="toggle-pro" data-uid="${escapeHtml(uid)}" data-pro="${isPro}" class="${isPro ? "" : "btn-primary"}">
+                ${isPro ? "Revoke Premium" : "Grant Premium"}
+              </button>
+            `}
             <button data-action="msg" data-uid="${escapeHtml(uid)}" data-label="${escapeHtml(u.name || u.email || uid)}">Note</button>
             <button data-action="flirt" data-uid="${escapeHtml(uid)}" data-label="${escapeHtml(u.name || u.email || uid)}">Fun MCQ</button>
-            <button data-action="toggle-block" data-uid="${escapeHtml(uid)}" data-blocked="${!!u.blocked}">
-              ${u.blocked ? "Unblock" : "Block"}
-            </button>
+            ${isRowAdmin ? "" : `
+              <button data-action="toggle-block" data-uid="${escapeHtml(uid)}" data-blocked="${!!u.blocked}">
+                ${u.blocked ? "Unblock" : "Block"}
+              </button>
+            `}
             <button class="btn-danger" data-action="reset" data-uid="${escapeHtml(uid)}">Reset</button>
           </div>
         `;
@@ -1365,8 +1416,17 @@
             showToast(newState ? "User blocked." : "User unblocked.");
           } else if (action === "reset") {
             await safeUpdateUserDoc(uid, {
-              streak: 0, totalAnswered: 0, totalCorrect: 0, todayCompleted: 0,
-              dailyHistory: {}, masteredIds: [], retryIds: [], level: "Beginner", mistakes: []
+              streak: 0,
+              totalAnswered: 0,
+              totalCorrect: 0,
+              todayDate: todayKey(),
+              todayCalls: 0,
+              todayCompleted: 0,
+              dailyHistory: {},
+              masteredIds: [],
+              retryIds: [],
+              level: "Beginner",
+              mistakes: []
             });
             showToast("User progress reset.");
           }
