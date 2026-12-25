@@ -24,8 +24,30 @@
       --radius: 16px;
     }
 
+    body[data-theme="dim"] {
+      --bg: #0B0D10;
+      --surface: #12161B;
+      --surface-elevated: #191F26;
+      --border: #28303A;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Offline Banner */
+    .offline-banner {
+      display: none;
+      background: #2b1d00;
+      color: #ffd56b;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 980;
+    }
+    .offline-banner.show { display: block; }
 
     /* Layout & Container */
     .container { width: 100%; max-width: 1020px; margin: 0 auto; padding: 20px; flex: 1; }
@@ -34,10 +56,10 @@
     /* Header */
     header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+      padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; gap: 12px; flex-wrap: wrap;
     }
     .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); cursor: pointer; }
-    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .user-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -65,33 +87,16 @@
     .btn-danger { border-color: rgba(224, 82, 82, 0.4); color: var(--danger); }
     .btn-danger:hover:not(:disabled) { background: rgba(224, 82, 82, 0.12); border-color: var(--danger); color: var(--danger); }
 
-    /* 3 Action Buttons Row (Same Size) */
+    /* 3 Action Buttons Row */
     .start-actions {
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
-      gap: 10px;
-      flex-wrap: wrap;
+      display: flex; justify-content: center; align-items: stretch; gap: 10px; flex-wrap: wrap;
     }
     .start-action-btn {
-      min-width: 175px;
-      min-height: 54px;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 10px 16px;
+      min-width: 175px; min-height: 54px; display: inline-flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; padding: 10px 16px;
     }
-    .freeze-sub {
-      font-size: 0.68rem;
-      font-weight: 400;
-      color: var(--text-muted);
-      line-height: 1.1;
-    }
-    .btn-primary .freeze-sub {
-      color: rgba(0, 0, 0, 0.65);
-    }
+    .freeze-sub { font-size: 0.68rem; font-weight: 400; color: var(--text-muted); line-height: 1.1; }
+    .btn-primary .freeze-sub { color: rgba(0, 0, 0, 0.65); }
 
     /* Auth Screen */
     .auth-screen {
@@ -105,7 +110,7 @@
     .auth-card h1 { font-size: 2rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 10px; }
     .auth-card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 28px; line-height: 1.5; }
 
-    /* Bento Grid (Desktop & iPad > 600px untouched) */
+    /* Bento Grid */
     .bento-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px;
     }
@@ -122,10 +127,22 @@
     .stat-value.gold { color: var(--gold); }
     .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
 
+    /* Skeleton */
+    .skeleton {
+      height: 76px; border-radius: 12px;
+      background: linear-gradient(90deg, #111 25%, #1d1d1d 50%, #111 75%);
+      background-size: 200% 100%; animation: shimmer 1.2s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     /* Practice Panel */
     .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
     .badge {
-      font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center;
+      font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; line-height: 1.2;
       border: 1px solid var(--border-gold); color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em;
     }
     .question-text { font-size: 1.2rem; line-height: 1.55; margin-bottom: 18px; font-weight: 500; }
@@ -135,11 +152,11 @@
     .option-btn.correct { border-color: var(--success); background: rgba(75, 181, 67, 0.15); color: #8DE087; }
     .option-btn.wrong { border-color: var(--danger); background: rgba(224, 82, 82, 0.15); color: #FF9494; }
 
-    input[type="text"], textarea, select {
+    input[type="text"], input[type="time"], textarea, select {
       width: 100%; background: var(--surface-elevated); border: 1px solid var(--border);
-      color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 0.95rem; outline: none;
+      color: var(--text); padding: 11px 14px; border-radius: 10px; font-size: 0.92rem; outline: none;
     }
-    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--gold); }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold); }
 
     .feedback-box {
       margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--surface-elevated);
@@ -147,14 +164,22 @@
     }
     .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 
-    /* Tables / Lists */
+    /* Tables / Lists + Admin Spacing Fix */
     .list-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+      padding: 16px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
     }
     .list-item:last-child { border-bottom: none; }
+    .admin-user-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .admin-user-meta { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+    .admin-receipt-line { font-size: 0.8rem; color: var(--gold); margin-top: 6px; }
+    .admin-user-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: nowrap; }
     .tab-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, 0.08); }
+
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .filter-bar > * { flex: 1 1 180px; }
 
     /* Private Admin Banner */
     .admin-note-banner {
@@ -173,8 +198,9 @@
       border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 22px;
     }
 
-    /* Profile Breakdown */
+    /* Profile & Settings */
     .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px; }
     .history-row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       padding: 10px 12px; border-radius: 10px; background: var(--surface-elevated); border: 1px solid var(--border);
@@ -189,16 +215,14 @@
     }
     #toast.show { opacity: 1; }
 
-    /* Tablet / Medium layout (keep > 600px intact) */
     @media (max-width: 768px) and (min-width: 601px) {
       .bento-grid { grid-template-columns: repeat(2, 1fr); }
       .span-4 { grid-column: span 2; }
       .options-grid { grid-template-columns: 1fr; }
       .start-action-btn { width: 100%; }
-      .profile-grid { grid-template-columns: 1fr; }
+      .profile-grid, .settings-grid { grid-template-columns: 1fr; }
     }
 
-    /* STRICTLY MOBILE (<= 600px): compact 2x2 top-aligned Bento grid, buttons visible without scroll */
     @media (max-width: 600px) {
       .container { padding: 10px 12px; }
       header { padding: 10px 0; margin-bottom: 12px; }
@@ -208,11 +232,7 @@
       .user-chip { padding: 5px 8px; font-size: 0.75rem; max-width: 145px; overflow: hidden; }
       .user-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-      .bento-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        margin-bottom: 10px;
-      }
+      .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
       .card { padding: 9px 11px; border-radius: 12px; min-height: 60px; }
       .stat-top { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 6px; }
       .stat-label { font-size: 0.62rem; letter-spacing: 0.05em; line-height: 1.15; }
@@ -229,12 +249,15 @@
       .start-action-btn { width: 100%; min-height: 46px; padding: 7px 12px; }
 
       .options-grid { grid-template-columns: 1fr; }
-      .profile-grid { grid-template-columns: 1fr; gap: 8px; }
+      .profile-grid, .settings-grid { grid-template-columns: 1fr; gap: 8px; }
       .admin-note-banner { padding: 10px 12px; margin-bottom: 10px; }
     }
   </style>
 </head>
 <body>
+  <div id="offline-banner" class="offline-banner">
+    Offline mode: Cached view active. New Firestore changes will sync once connection returns.
+  </div>
 
   <div class="container">
     <!-- Top Header -->
@@ -245,12 +268,13 @@
           <span id="user-label" class="user-name-text"></span>
           <span id="header-pro-badge" class="pro-badge hidden">PRO</span>
         </button>
+        <button id="settings-open-btn">Settings</button>
         <button id="admin-toggle-btn" class="hidden">Admin Panel</button>
         <button id="logout-btn">Sign Out</button>
       </div>
     </header>
 
-    <!-- Private Admin Direct Message Banner (Strictly per-user) -->
+    <!-- Private Admin Direct Message Banner -->
     <div id="admin-message-banner" class="admin-note-banner hidden">
       <div>
         <div style="font-size: 0.7rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
@@ -265,7 +289,7 @@
     <section id="auth-view" class="auth-screen">
       <div class="auth-card">
         <h1>VABKO</h1>
-        <p>Minimalist daily English mastery. 30 adaptive questions every day with Hinglish explanations.</p>
+        <p>Minimalist daily English mastery. Adaptive questions every day with Hinglish explanations.</p>
         <button id="google-login-btn" class="btn-primary" style="width: 100%; padding: 13px;">
           Continue with Google
         </button>
@@ -283,7 +307,6 @@
 
     <!-- Main App View -->
     <main id="main-view" class="hidden">
-      <!-- Bento Stats Grid -->
       <div class="bento-grid">
         <div class="card card-gold">
           <div class="stat-top">
@@ -311,11 +334,10 @@
             <div class="stat-label">Word Bank</div>
             <div class="stat-value" id="stat-words">0</div>
           </div>
-          <div class="stat-sub">Saved Terms</div>
+          <div class="stat-sub" id="stat-last-active">Saved Terms</div>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
       <div class="tabs">
         <button class="tab-btn active" data-tab="practice">Daily Practice</button>
         <button class="tab-btn" data-tab="mistakes">Mistake Review</button>
@@ -325,7 +347,7 @@
       <!-- Daily Practice Tab -->
       <section id="tab-practice" class="card span-4">
         <div id="practice-start-box" style="text-align: center; padding: 30px 10px;">
-          <h2 style="margin-bottom: 10px;">Ready for Today's 30?</h2>
+          <h2 id="daily-goal-heading" style="margin-bottom: 10px;">Ready for Today's 30?</h2>
           <p id="topic-banner" style="color: var(--gold); font-size: 0.9rem; margin-bottom: 20px;"></p>
           <div class="start-actions">
             <button id="generate-btn" class="btn-primary start-action-btn">
@@ -359,11 +381,7 @@
           </div>
 
           <div class="question-text" id="q-text"></div>
-
-          <!-- MCQ / Fill Options -->
           <div id="mcq-container" class="options-grid hidden"></div>
-
-          <!-- Text Input for Fill-in-the-blank / Written Translation -->
           <div id="text-input-container" class="hidden">
             <textarea id="answer-input" rows="2" placeholder="Type your English answer here..."></textarea>
           </div>
@@ -381,19 +399,25 @@
 
       <!-- Mistake Review Tab -->
       <section id="tab-mistakes" class="card hidden">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
           <h3>Mistake Review</h3>
-          <button id="clear-mistakes-btn" class="btn-danger">Clear All</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="start-mistake-quiz-btn" class="btn-primary">Practice Mistakes</button>
+            <button id="clear-mistakes-btn" class="btn-danger">Clear All</button>
+          </div>
         </div>
         <div id="mistakes-list"><p style="color: var(--text-muted);">No mistakes recorded yet.</p></div>
       </section>
 
       <!-- Word Bank Tab -->
       <section id="tab-wordbank" class="card hidden">
-        <div style="display: flex; gap: 10px; margin-bottom: 16px;">
-          <input type="text" id="new-word-input" placeholder="Word or phrase" />
-          <input type="text" id="new-meaning-input" placeholder="Meaning in Hinglish" />
+        <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+          <input type="text" id="new-word-input" placeholder="Word or phrase" style="flex: 1 1 180px;" />
+          <input type="text" id="new-meaning-input" placeholder="Meaning in Hinglish" style="flex: 1 1 220px;" />
           <button id="add-word-btn" class="btn-primary" style="white-space: nowrap;">Add</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="wordbank-search-input" placeholder="Search saved words or meanings..." />
         </div>
         <div id="wordbank-list"><p style="color: var(--text-muted);">Your personal word bank is empty.</p></div>
       </section>
@@ -445,6 +469,68 @@
       </div>
     </section>
 
+    <!-- Dedicated Settings View -->
+    <section id="settings-view" class="hidden">
+      <div class="card card-gold" style="margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <div>
+            <h2>Settings &amp; Preferences</h2>
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Voice, daily goal, theme, reminders &amp; account safety.</div>
+          </div>
+          <button id="settings-back-btn">← Back</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="settings-grid">
+          <div>
+            <div class="stat-label" style="margin-bottom: 6px;">Theme</div>
+            <select id="pref-theme">
+              <option value="dark">OLED Black (Default)</option>
+              <option value="dim">Slate Dim</option>
+            </select>
+          </div>
+          <div>
+            <div class="stat-label" style="margin-bottom: 6px;">Daily Goal</div>
+            <select id="pref-goal">
+              <option value="10">10 Questions / Day</option>
+              <option value="20">20 Questions / Day</option>
+              <option value="30">30 Questions / Day</option>
+            </select>
+          </div>
+          <div>
+            <div class="stat-label" style="margin-bottom: 6px;">Voice Language</div>
+            <select id="pref-voice-lang">
+              <option value="en-IN">Indian English (en-IN)</option>
+              <option value="hi-IN">Hindi Accent (hi-IN)</option>
+            </select>
+          </div>
+          <div>
+            <div class="stat-label" style="margin-bottom: 6px;">Voice Speed</div>
+            <select id="pref-voice-rate">
+              <option value="0.85">0.85x (Clear)</option>
+              <option value="1">1.0x (Normal)</option>
+            </select>
+          </div>
+          <div>
+            <div class="stat-label" style="margin-bottom: 6px;">Daily Reminder Time</div>
+            <input type="time" id="pref-reminder-time" value="20:00" />
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 8px;">
+            <button id="save-settings-btn" class="btn-primary" style="flex: 1;">Save Settings</button>
+            <button id="enable-reminder-btn">Enable Alert</button>
+          </div>
+        </div>
+
+        <div class="toolbar" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); justify-content: space-between; align-items: center;">
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            Privacy: Progress stored in Firebase Firestore • Local prefs in browser storage.
+          </div>
+          <button id="reset-my-progress-btn" class="btn-danger">Reset My Progress</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Admin Panel View -->
     <section id="admin-view" class="hidden">
       <div class="bento-grid">
@@ -458,8 +544,9 @@
         </div>
         <div class="card span-2">
           <div class="stat-label">Per-User Daily Quota Guard</div>
-          <div class="stat-value">30 Questions / Day</div>
-          <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <div class="stat-value" id="admin-quota-display">30 Questions / Day</div>
+          <div class="stat-sub" id="admin-quota-sub">Max API calls/day: 5</div>
+          <div style="display: flex; gap: 8px; margin-top: 10px;">
             <input type="text" id="admin-quota-input" placeholder="Max API calls/day (default 5)" />
             <button id="save-quota-btn">Update</button>
           </div>
@@ -467,10 +554,78 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom: 14px;">Registered Users &amp; Analytics</h3>
-        <div id="admin-users-list"><p style="color: var(--text-muted);">Loading users...</p></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h3>Registered Users &amp; Analytics</h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="export-json-btn">Export JSON</button>
+            <button id="export-csv-btn">Export CSV</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="admin-search-input" placeholder="Search by name, email, or UID..." />
+          <select id="admin-filter-select">
+            <option value="all">All Users</option>
+            <option value="pro">PRO / Admin</option>
+            <option value="free">FREE</option>
+            <option value="blocked">Blocked</option>
+          </select>
+        </div>
+        <div id="admin-users-list">
+          <div class="skeleton"></div>
+        </div>
       </div>
     </section>
+  </div>
+
+  <!-- Onboarding Modal -->
+  <div id="onboarding-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="font-size: 0.72rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">
+        Quick Setup
+      </div>
+      <h3 style="margin-bottom: 8px;">Personalize VABKO</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+        Choose your daily goal and pronunciation accent. You can change these anytime in Settings.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <select id="onboard-goal">
+          <option value="10">10 Questions / Day</option>
+          <option value="20">20 Questions / Day</option>
+          <option value="30" selected>30 Questions / Day</option>
+        </select>
+        <select id="onboard-voice">
+          <option value="en-IN" selected>Indian English (en-IN)</option>
+          <option value="hi-IN">Hindi Accent (hi-IN)</option>
+        </select>
+      </div>
+      <div class="toolbar" style="justify-content: flex-end;">
+        <button id="onboarding-save-btn" class="btn-primary">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Summary Modal -->
+  <div id="summary-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align: center;">
+      <div style="font-size: 0.72rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">
+        Session Summary
+      </div>
+      <h3 id="summary-title" style="margin-bottom: 12px;">Great Work!</h3>
+      <div id="summary-stats" style="font-size: 0.92rem; line-height: 1.7; margin-bottom: 16px;"></div>
+      <button id="summary-close-btn" class="btn-primary" style="width: 100%;">Done</button>
+    </div>
+  </div>
+
+  <!-- Reusable Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="confirm-title" style="margin-bottom: 8px;">Confirm Action</h3>
+      <p id="confirm-text" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;"></p>
+      <div class="toolbar" style="justify-content: flex-end;">
+        <button id="confirm-cancel-btn">Cancel</button>
+        <button id="confirm-ok-btn" class="btn-danger">Confirm</button>
+      </div>
+    </div>
   </div>
 
   <!-- Admin Private Message Modal -->
@@ -486,7 +641,7 @@
     </div>
   </div>
 
-  <!-- Admin Fun Custom MCQ Card Modal (Transient, zero stats pollution) -->
+  <!-- Admin Fun Custom MCQ Card Modal -->
   <div id="admin-flirt-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 style="color: var(--gold); margin-bottom: 4px;">Send One-Time Fun MCQ Card</h3>
@@ -497,7 +652,7 @@
         <input type="text" id="flirt-opt-2" placeholder="Option B" />
         <input type="text" id="flirt-opt-3" placeholder="Option C" />
         <input type="text" id="flirt-opt-4" placeholder="Option D" />
-        <input type="text" id="flirt-note-input" placeholder="Reply after tap (optional)" />
+        <input type="text" id="flirt-note-input" placeholder="Reply after tap (default: Yes, Komal, you're the most beautiful — no debate! ❤️)" />
       </div>
       <div class="toolbar" style="justify-content: flex-end;">
         <button id="admin-flirt-cancel">Cancel</button>
@@ -521,7 +676,6 @@
 
   <div id="toast"></div>
 
-  <!-- Firebase Modular SDK (v11) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -529,9 +683,6 @@
       getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, arrayUnion, serverTimestamp, deleteField
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // =========================================================================
-    // CONFIGURATION (Preserved for VABKO)
-    // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyCJ0pfa9RQ2wsHa6L9ZO0TC_yzo50I13c0",
       authDomain: "vabko-app.firebaseapp.com",
@@ -545,7 +696,7 @@
     const BEGINNER_TARGET = 600;
     const MONTHLY_FREEZE_LIMIT = 2;
     const DAILY_FREE_LIMIT = 30;
-    // =========================================================================
+    const PREFS_KEY = "vabko_prefs_v1";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -555,36 +706,92 @@
     let currentUser = null;
     let userData = null;
     let questionBank = { Beginner: [], Intermediate: [], Mastery: [] };
-    let currentMode = "daily"; // "daily" | "levelup"
+    let currentMode = "daily"; // "daily" | "levelup" | "mistakes"
     let dailyQuestions = [];
     let currentIndex = 0;
     let currentQuestion = null;
     let selectedOption = null;
+    let sessionTracker = { total: 0, correct: 0, wrongTopics: [] };
     let globalSettings = { customTopic: "Daily Conversational & Workplace English", maxDailyCalls: 5 };
     let adminTargetUser = null;
+    let cachedAdminUsers = [];
 
-    // UI & Security Helpers
     const $ = (id) => document.getElementById(id);
     const escapeHtml = (str) => String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
     const showToast = (msg) => {
       const t = $("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3200);
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 3200);
     };
+
     const todayKey = () => new Date().toISOString().slice(0, 10);
     const monthKey = () => new Date().toISOString().slice(0, 7);
-
     const isAdmin = () => !!(currentUser && (currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase());
     const hasPremiumAccess = () => isAdmin() || !!(userData && userData.isPremium === true);
 
-    // Keep only latest 7 days in dailyHistory (auto-cleanup of older entries)
+    function loadPrefs() {
+      try {
+        return {
+          theme: "dark",
+          dailyGoal: DAILY_FREE_LIMIT,
+          voiceLang: "en-IN",
+          voiceRate: 0.92,
+          reminderTime: "20:00",
+          onboardingDone: false,
+          ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}")
+        };
+      } catch {
+        return { theme: "dark", dailyGoal: DAILY_FREE_LIMIT, voiceLang: "en-IN", voiceRate: 0.92, reminderTime: "20:00", onboardingDone: false };
+      }
+    }
+
+    function savePrefs(partial) {
+      const next = { ...loadPrefs(), ...partial };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      applyPrefsToUI(next);
+      return next;
+    }
+
+    function applyPrefsToUI(prefs = loadPrefs()) {
+      document.body.dataset.theme = prefs.theme === "dim" ? "dim" : "dark";
+      $("pref-theme").value = prefs.theme || "dark";
+      $("pref-goal").value = String(prefs.dailyGoal || DAILY_FREE_LIMIT);
+      $("pref-voice-lang").value = prefs.voiceLang || "en-IN";
+      $("pref-voice-rate").value = String(prefs.voiceRate || 0.92);
+      $("pref-reminder-time").value = prefs.reminderTime || "20:00";
+      $("daily-goal-heading").textContent = `Ready for Today's ${prefs.dailyGoal || DAILY_FREE_LIMIT}?`;
+    }
+
+    // Offline & Global Error Guards
+    const syncOfflineBanner = () => $("offline-banner").classList.toggle("show", !navigator.onLine);
+    window.addEventListener("online", syncOfflineBanner);
+    window.addEventListener("offline", syncOfflineBanner);
+    window.addEventListener("error", (e) => showToast(e?.message || "Unexpected UI error."));
+    window.addEventListener("unhandledrejection", (e) => showToast(e?.reason?.message || "Database/network error."));
+
+    // Confirm Modal
+    function confirmAction(title, text) {
+      return new Promise((resolve) => {
+        const modal = $("confirm-modal");
+        $("confirm-title").textContent = title;
+        $("confirm-text").textContent = text;
+        modal.classList.remove("hidden");
+        const cleanup = (val) => {
+          modal.classList.add("hidden");
+          $("confirm-ok-btn").onclick = null;
+          $("confirm-cancel-btn").onclick = null;
+          resolve(val);
+        };
+        $("confirm-ok-btn").onclick = () => cleanup(true);
+        $("confirm-cancel-btn").onclick = () => cleanup(false);
+      });
+    }
+
     function pruneDailyHistory(history) {
       const src = history && typeof history === "object" ? history : {};
       const keys = Object.keys(src).sort().reverse().slice(0, 7);
@@ -600,36 +807,33 @@
       return cleaned;
     }
 
-    // Safe Firestore updateDoc wrapper
     async function safeUpdateUserDoc(uid, patch) {
       if (!uid || !patch || !Object.keys(patch).length) return;
       try {
         await updateDoc(doc(db, "users", uid), patch);
       } catch (err) {
         console.error("Firestore updateDoc error:", err);
-        showToast("Sync error. Please try again.");
+        showToast("Sync error. Please check Firestore rules or network.");
       }
     }
 
-    // Web Speech API Pronunciation (Indian English / Hindi fallback)
     const speakText = (text) => {
       if (!("speechSynthesis" in window)) return showToast("Speech API not supported in this browser.");
+      const prefs = loadPrefs();
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices();
-
       const preferredVoice =
+        voices.find((v) => v.lang === prefs.voiceLang) ||
         voices.find((v) => v.lang === "en-IN") ||
         voices.find((v) => v.lang === "hi-IN") ||
         voices.find((v) => v.lang && v.lang.startsWith("en-"));
-
-      utter.lang = preferredVoice ? preferredVoice.lang : "en-IN";
+      utter.lang = preferredVoice ? preferredVoice.lang : (prefs.voiceLang || "en-IN");
       if (preferredVoice) utter.voice = preferredVoice;
-      utter.rate = 0.92;
+      utter.rate = Number(prefs.voiceRate || 0.92);
       window.speechSynthesis.speak(utter);
     };
 
-    // Load local static question bank (questions.json)
     async function loadQuestionBank() {
       try {
         const res = await fetch("./questions.json");
@@ -648,12 +852,14 @@
       }
     }
 
-    // Auth Listeners
     $("google-login-btn").addEventListener("click", () => signInWithPopup(auth, provider));
     $("logout-btn").addEventListener("click", () => signOut(auth));
     $("blocked-logout-btn").addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, async (user) => {
+      syncOfflineBanner();
+      applyPrefsToUI();
+
       if (!user) {
         currentUser = null;
         userData = null;
@@ -661,6 +867,7 @@
         $("app-header").classList.add("hidden");
         $("main-view").classList.add("hidden");
         $("profile-view").classList.add("hidden");
+        $("settings-view").classList.add("hidden");
         $("admin-view").classList.add("hidden");
         $("blocked-view").classList.add("hidden");
         $("admin-message-banner").classList.add("hidden");
@@ -682,11 +889,15 @@
       $("app-header").classList.remove("hidden");
       $("main-view").classList.remove("hidden");
       $("user-label").textContent = user.displayName || user.email;
-
       $("admin-toggle-btn").classList.toggle("hidden", !isAdmin());
 
       renderDashboard();
       renderPrivateUserOverlays();
+
+      const prefs = loadPrefs();
+      if (!prefs.onboardingDone) {
+        $("onboarding-modal").classList.remove("hidden");
+      }
     });
 
     async function loadGlobalSettings() {
@@ -694,6 +905,9 @@
       const snap = await getDoc(ref);
       if (snap.exists()) globalSettings = { ...globalSettings, ...snap.data() };
       $("topic-banner").textContent = `Today's Focus: ${globalSettings.customTopic}`;
+      $("admin-quota-display").textContent = `${DAILY_FREE_LIMIT} Questions / Day`;
+      $("admin-quota-sub").textContent = `Max API calls/day: ${globalSettings.maxDailyCalls ?? 5}`;
+      $("admin-quota-input").value = String(globalSettings.maxDailyCalls ?? 5);
     }
 
     async function ensureUserDocument(user) {
@@ -714,7 +928,7 @@
           freezeMonth: currentMonth,
           freezesLeft: MONTHLY_FREEZE_LIMIT,
           lastFreezeDate: "",
-          lastActiveDate: "",
+          lastActiveDate: todayKey(),
           level: "Beginner",
           masteredIds: [],
           retryIds: [],
@@ -750,7 +964,6 @@
           updates.dailyHistory = cleanedHistory;
         }
 
-        // Auto-reset Streak Freeze on 1st of every new month
         if (userData.freezeMonth !== currentMonth || typeof userData.freezesLeft !== "number") {
           userData.freezeMonth = currentMonth;
           userData.freezesLeft = MONTHLY_FREEZE_LIMIT;
@@ -758,7 +971,6 @@
           updates.freezesLeft = MONTHLY_FREEZE_LIMIT;
         }
 
-        // Daily reset
         if (userData.todayDate !== todayKey()) {
           userData.todayDate = todayKey();
           userData.todayCalls = 0;
@@ -768,18 +980,19 @@
           updates.todayCompleted = 0;
         }
 
-        // Level unlock check (600 / 600 Beginner mastered)
         if (userData.masteredIds.length >= BEGINNER_TARGET && userData.level === "Beginner") {
           userData.level = "Intermediate";
           updates.level = "Intermediate";
         }
 
-        // One-time unlock toast when Admin grants Premium
         if (userData.isPremium && !userData.premiumUnlockNotified) {
           updates.premiumUnlockNotified = true;
           userData.premiumUnlockNotified = true;
           showToast("★ Premium unlocked! Daily Practice (30/day) is now active.");
         }
+
+        updates.lastActiveDate = todayKey();
+        userData.lastActiveDate = todayKey();
 
         if (Object.keys(updates).length > 0) {
           await safeUpdateUserDoc(user.uid, updates);
@@ -790,6 +1003,8 @@
     function renderDashboard() {
       const admin = isAdmin();
       const pro = hasPremiumAccess();
+      const prefs = loadPrefs();
+      const dailyLimit = Number(prefs.dailyGoal || DAILY_FREE_LIMIT);
       const freezesLeft = typeof userData.freezesLeft === "number" ? userData.freezesLeft : MONTHLY_FREEZE_LIMIT;
       const masteredCount = (userData.masteredIds || []).length;
       const todayDone = (userData.todayDate === todayKey()) ? (userData.todayCompleted || 0) : 0;
@@ -800,7 +1015,7 @@
       $("freeze-btn-sub").textContent = admin ? "Unlimited (Admin)" : `${freezesLeft} remaining this month`;
       $("use-freeze-btn").disabled = !admin && (freezesLeft <= 0 || userData.lastFreezeDate === todayKey());
 
-      $("stat-progress").textContent = admin ? `${todayDone} / ∞` : `${todayDone} / ${DAILY_FREE_LIMIT}`;
+      $("stat-progress").textContent = admin ? `${todayDone} / ∞` : `${todayDone} / ${dailyLimit}`;
       $("stat-level").textContent = `Level: ${userData.level || "Beginner"} (${masteredCount}/${BEGINNER_TARGET})`;
       $("levelup-sub").textContent = `${masteredCount} / ${BEGINNER_TARGET} Mastered`;
 
@@ -808,22 +1023,22 @@
       $("stat-accuracy").textContent = `${acc}%`;
       $("stat-mistakes").textContent = `${(userData.mistakes || []).length} Mistakes`;
       $("stat-words").textContent = (userData.wordBank || []).length;
+      $("stat-last-active").textContent = userData.lastActiveDate ? `Active: ${userData.lastActiveDate}` : "Saved Terms";
 
       if (admin) {
         $("daily-btn-sub").textContent = "Admin • Unlimited Daily";
       } else if (!pro) {
         $("daily-btn-sub").textContent = "Locked • Premium Only";
-      } else if (todayDone >= DAILY_FREE_LIMIT) {
-        $("daily-btn-sub").textContent = "30/30 Done • Use Level Up";
+      } else if (todayDone >= dailyLimit) {
+        $("daily-btn-sub").textContent = `${dailyLimit}/${dailyLimit} Done • Use Level Up`;
       } else {
-        $("daily-btn-sub").textContent = `PRO Active • ${DAILY_FREE_LIMIT - todayDone} left today`;
+        $("daily-btn-sub").textContent = `PRO Active • ${dailyLimit - todayDone} left today`;
       }
 
       renderMistakes();
       renderWordBank();
     }
 
-    // Strictly per-user private message & one-time fun MCQ card
     function renderPrivateUserOverlays() {
       const msg = userData && userData.adminMessage;
       if (msg && typeof msg.text === "string" && msg.text.trim()) {
@@ -834,7 +1049,8 @@
       }
 
       const card = userData && userData.flirtCard;
-      if (card && typeof card.question === "string" && Array.isArray(card.options) && card.options.length >= 2) {
+      const alreadyAnswered = card && card.status === "answered";
+      if (card && !alreadyAnswered && typeof card.question === "string" && Array.isArray(card.options) && card.options.length >= 2) {
         $("flirt-popup-question").textContent = card.question;
         $("flirt-popup-note").classList.add("hidden");
         const wrap = $("flirt-popup-options");
@@ -844,11 +1060,17 @@
           btn.className = "option-btn";
           btn.textContent = opt;
           btn.addEventListener("click", async () => {
-            $("flirt-popup-note").textContent = card.note || "Obviously! ✨";
+            const replyText = card.note || "Yes, Komal, you're the most beautiful — no debate! ❤️";
+            $("flirt-popup-note").textContent = replyText;
             $("flirt-popup-note").classList.remove("hidden");
             wrap.querySelectorAll("button").forEach((b) => (b.disabled = true));
-            userData.flirtCard = null;
-            await safeUpdateUserDoc(currentUser.uid, { flirtCard: deleteField() });
+            const receipt = { status: "answered", pickedOption: opt, answeredAt: new Date().toISOString() };
+            userData.flirtCard = { ...card, status: "answered" };
+            userData.flirtReceipt = receipt;
+            await safeUpdateUserDoc(currentUser.uid, {
+              "flirtCard.status": "answered",
+              flirtReceipt: receipt
+            });
           });
           wrap.appendChild(btn);
         });
@@ -865,18 +1087,73 @@
       await safeUpdateUserDoc(currentUser.uid, { adminMessage: deleteField() });
     });
 
-    $("flirt-popup-dismiss").addEventListener("click", async () => {
+    $("flirt-popup-dismiss").addEventListener("click", () => {
       $("flirt-popup-modal").classList.add("hidden");
-      if (currentUser && userData.flirtCard) {
-        userData.flirtCard = null;
-        await safeUpdateUserDoc(currentUser.uid, { flirtCard: deleteField() });
-      }
+    });
+
+    // Onboarding
+    $("onboarding-save-btn").addEventListener("click", () => {
+      savePrefs({
+        dailyGoal: Number($("onboard-goal").value || 30),
+        voiceLang: $("onboard-voice").value || "en-IN",
+        onboardingDone: true
+      });
+      $("onboarding-modal").classList.add("hidden");
+      renderDashboard();
+      showToast("Preferences saved!");
+    });
+
+    // Settings
+    $("settings-open-btn").addEventListener("click", () => {
+      applyPrefsToUI();
+      $("main-view").classList.add("hidden");
+      $("profile-view").classList.add("hidden");
+      $("admin-view").classList.add("hidden");
+      $("settings-view").classList.remove("hidden");
+    });
+    $("settings-back-btn").addEventListener("click", () => {
+      $("settings-view").classList.add("hidden");
+      $("main-view").classList.remove("hidden");
+    });
+    $("save-settings-btn").addEventListener("click", () => {
+      savePrefs({
+        theme: $("pref-theme").value,
+        dailyGoal: Number($("pref-goal").value || 30),
+        voiceLang: $("pref-voice-lang").value,
+        voiceRate: Number($("pref-voice-rate").value || 0.92),
+        reminderTime: $("pref-reminder-time").value || "20:00",
+        onboardingDone: true
+      });
+      renderDashboard();
+      showToast("Settings updated.");
+    });
+    $("enable-reminder-btn").addEventListener("click", async () => {
+      const timeStr = $("pref-reminder-time").value || "20:00";
+      savePrefs({ reminderTime: timeStr });
+      if (!("Notification" in window)) return showToast("Browser notifications not supported.");
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") return showToast("Notification permission denied.");
+      showToast(`Daily reminder set for ${timeStr}.`);
+    });
+    $("reset-my-progress-btn").addEventListener("click", async () => {
+      const ok = await confirmAction("Reset My Progress", "This clears your streak, attempts, mistakes, and mastered IDs. Continue?");
+      if (!ok || !currentUser) return;
+      const patch = {
+        streak: 0, totalAnswered: 0, totalCorrect: 0, todayCompleted: 0,
+        dailyHistory: {}, masteredIds: [], retryIds: [], level: "Beginner", mistakes: []
+      };
+      Object.assign(userData, patch);
+      await safeUpdateUserDoc(currentUser.uid, patch);
+      renderDashboard();
+      showToast("Progress reset.");
     });
 
     // Profile View
     function openProfileView() {
       if (!userData) return;
       const admin = isAdmin();
+      const prefs = loadPrefs();
+      const dailyLimit = Number(prefs.dailyGoal || DAILY_FREE_LIMIT);
       const masteredCount = (userData.masteredIds || []).length;
       const acc = userData.totalAnswered ? Math.round((userData.totalCorrect / userData.totalAnswered) * 100) : 0;
       const pro = hasPremiumAccess();
@@ -887,36 +1164,25 @@
       $("profile-plan-badge").textContent = admin ? "ADMIN" : (pro ? "★ PRO" : "FREE");
       $("profile-plan-desc").textContent = admin
         ? "Plan: Admin — Unlimited Daily & Level Up access."
-        : (pro
-            ? "Plan: Premium — 30 Daily questions/day + auto-shift to Level Up."
-            : "Plan: Free — Level Up is free & unlimited. Daily Practice requires Premium.");
+        : (pro ? "Plan: Premium — Daily practice + auto-shift to Level Up." : "Plan: Free — Level Up is free & unlimited.");
 
       $("profile-mastered").textContent = `${masteredCount} / ${BEGINNER_TARGET}`;
       $("profile-attempted").textContent = userData.totalAnswered || 0;
       $("profile-accuracy").textContent = `${acc}% Accuracy`;
-      $("profile-today").textContent = admin ? `${todayDone} / ∞` : `${todayDone} / ${DAILY_FREE_LIMIT}`;
+      $("profile-today").textContent = admin ? `${todayDone} / ∞` : `${todayDone} / ${dailyLimit}`;
       $("profile-streak").textContent = `Streak: ${userData.streak || 0}`;
 
       const cleaned = pruneDailyHistory(userData.dailyHistory);
       const keys = Object.keys(cleaned).sort().reverse();
-      const box = $("daily-history-list");
-      if (!keys.length) {
-        box.innerHTML = `<p style="color: var(--text-muted); margin-top: 10px; font-size: 0.85rem;">No daily logs in the last 7 days yet.</p>`;
-      } else {
-        box.innerHTML = keys.map((d) => {
-          const item = cleaned[d];
-          return `
-            <div class="history-row">
-              <strong>${escapeHtml(d)}</strong>
-              <span>Attempted: <b>${item.attempted}</b></span>
-              <span style="color: var(--success);">Correct: <b>${item.correct}</b></span>
-              <span style="color: var(--danger);">Wrong: <b>${item.wrong}</b></span>
-            </div>
-          `;
-        }).join("");
-      }
+      $("daily-history-list").innerHTML = keys.length
+        ? keys.map((d) => {
+            const item = cleaned[d];
+            return `<div class="history-row"><strong>${escapeHtml(d)}</strong><span>Attempted: <b>${item.attempted}</b></span><span style="color:var(--success);">Correct: <b>${item.correct}</b></span><span style="color:var(--danger);">Wrong: <b>${item.wrong}</b></span></div>`;
+          }).join("")
+        : `<p style="color: var(--text-muted); margin-top: 10px; font-size: 0.85rem;">No daily logs in the last 7 days yet.</p>`;
 
       $("main-view").classList.add("hidden");
+      $("settings-view").classList.add("hidden");
       $("admin-view").classList.add("hidden");
       $("profile-view").classList.remove("hidden");
     }
@@ -929,15 +1195,13 @@
     $("brand-home-btn").addEventListener("click", () => {
       if (!currentUser) return;
       $("profile-view").classList.add("hidden");
+      $("settings-view").classList.add("hidden");
       $("admin-view").classList.add("hidden");
       $("main-view").classList.remove("hidden");
       $("admin-toggle-btn").textContent = "Admin Panel";
     });
-    $("toggle-daily-history-btn").addEventListener("click", () => {
-      $("daily-history-list").classList.toggle("hidden");
-    });
+    $("toggle-daily-history-btn").addEventListener("click", () => $("daily-history-list").classList.toggle("hidden"));
 
-    // Tabs Navigation
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -949,19 +1213,14 @@
       });
     });
 
-    // Streak Freeze
     $("use-freeze-btn").addEventListener("click", async () => {
       if (isAdmin()) {
         userData.lastFreezeDate = todayKey();
         userData.lastActiveDate = todayKey();
-        await safeUpdateUserDoc(currentUser.uid, {
-          lastFreezeDate: userData.lastFreezeDate,
-          lastActiveDate: userData.lastActiveDate
-        });
+        await safeUpdateUserDoc(currentUser.uid, { lastFreezeDate: todayKey(), lastActiveDate: todayKey() });
         renderDashboard();
         return showToast("Streak Freeze activated (Admin: Unlimited).");
       }
-
       const currentMonth = monthKey();
       if (userData.freezeMonth !== currentMonth) {
         userData.freezeMonth = currentMonth;
@@ -969,18 +1228,13 @@
       }
       if ((userData.freezesLeft || 0) <= 0) return showToast("Is mahine ke dono Freeze use ho chuke hain.");
       if (userData.lastFreezeDate === todayKey()) return showToast("Aaj ke liye Streak Freeze pehle hi active hai.");
-
       userData.freezesLeft -= 1;
       userData.lastFreezeDate = todayKey();
       userData.lastActiveDate = todayKey();
-
       await safeUpdateUserDoc(currentUser.uid, {
-        freezeMonth: userData.freezeMonth,
-        freezesLeft: userData.freezesLeft,
-        lastFreezeDate: userData.lastFreezeDate,
-        lastActiveDate: userData.lastActiveDate
+        freezeMonth: userData.freezeMonth, freezesLeft: userData.freezesLeft,
+        lastFreezeDate: userData.lastFreezeDate, lastActiveDate: userData.lastActiveDate
       });
-
       renderDashboard();
       showToast(`Streak Freeze activated! ${userData.freezesLeft} remaining this month.`);
     });
@@ -994,40 +1248,69 @@
       return copy;
     };
 
-    // DAILY MODE: Strictly Premium/Admin only. After 30, non-admin auto-shifts to Level Up.
-    $("generate-btn").addEventListener("click", () => {
-      if (!hasPremiumAccess()) {
-        return showToast("Daily Practice sirf Premium members ke liye hai. Level Up free & unlimited hai!");
-      }
+    function openSessionSummary() {
+      const { total, correct, wrongTopics } = sessionTracker;
+      if (!total) return;
+      const acc = Math.round((correct / total) * 100);
+      const uniqueWeak = [...new Set(wrongTopics)].slice(0, 4);
+      $("summary-title").textContent = acc >= 75 ? "Sharp Session!" : "Keep Going!";
+      $("summary-stats").innerHTML = `
+        Score: <b>${correct} / ${total}</b> (${acc}%)<br/>
+        Weak Areas: <b>${uniqueWeak.length ? escapeHtml(uniqueWeak.join(", ")) : "None"}</b>
+      `;
+      $("summary-modal").classList.remove("hidden");
+    }
+    $("summary-close-btn").addEventListener("click", () => $("summary-modal").classList.add("hidden"));
 
+    $("generate-btn").addEventListener("click", () => {
+      if (!hasPremiumAccess()) return showToast("Daily Practice sirf Premium members ke liye hai. Level Up free & unlimited hai!");
+      const dailyLimit = Number(loadPrefs().dailyGoal || DAILY_FREE_LIMIT);
       const todayDone = (userData.todayDate === todayKey()) ? (userData.todayCompleted || 0) : 0;
-      if (!isAdmin() && todayDone >= DAILY_FREE_LIMIT) {
-        showToast("Aaj ke 30 Daily complete! Ab Level Up mode open kar diya.");
+      if (!isAdmin() && todayDone >= dailyLimit) {
+        showToast(`Aaj ke ${dailyLimit} Daily complete! Level Up open kar diya.`);
         $("level-up-btn").click();
         return;
       }
-
-      const mixedPool = [
-        ...(questionBank.Beginner || []),
-        ...(questionBank.Intermediate || []),
-        ...(questionBank.Mastery || [])
-      ];
+      const mixedPool = [...(questionBank.Beginner || []), ...(questionBank.Intermediate || []), ...(questionBank.Mastery || [])];
       if (!mixedPool.length) return showToast("questions.json mein sawaal nahi mile!");
-
       currentMode = "daily";
-      const remaining = isAdmin() ? DAILY_FREE_LIMIT : Math.max(1, DAILY_FREE_LIMIT - todayDone);
+      sessionTracker = { total: 0, correct: 0, wrongTopics: [] };
+      const remaining = isAdmin() ? dailyLimit : Math.max(1, dailyLimit - todayDone);
       dailyQuestions = shuffle(mixedPool).slice(0, remaining);
       currentIndex = 0;
-
       $("practice-start-box").classList.add("hidden");
       $("question-box").classList.remove("hidden");
       loadQuestion();
     });
 
-    // LEVEL UP MODE: Always Free & Unlimited (b1-b600)
     $("level-up-btn").addEventListener("click", () => {
       if (!questionBank.Beginner.length) return showToast("questions.json load nahi hui!");
       currentMode = "levelup";
+      sessionTracker = { total: 0, correct: 0, wrongTopics: [] };
+      $("practice-start-box").classList.add("hidden");
+      $("question-box").classList.remove("hidden");
+      loadQuestion();
+    });
+
+    $("start-mistake-quiz-btn").addEventListener("click", () => {
+      const mistakes = userData.mistakes || [];
+      if (!mistakes.length) return showToast("No mistakes left to practice!");
+      currentMode = "mistakes";
+      sessionTracker = { total: 0, correct: 0, wrongTopics: [] };
+      dailyQuestions = mistakes.map((m, idx) => ({
+        id: `mistake-${idx}`,
+        type: "TEXT",
+        difficulty: "Review",
+        question: m.question,
+        answer: m.correctAnswer,
+        explanation: m.explanation,
+        _mistakeIndex: idx
+      }));
+      currentIndex = 0;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "practice"));
+      $("tab-mistakes").classList.add("hidden");
+      $("tab-wordbank").classList.add("hidden");
+      $("tab-practice").classList.remove("hidden");
       $("practice-start-box").classList.add("hidden");
       $("question-box").classList.remove("hidden");
       loadQuestion();
@@ -1037,7 +1320,7 @@
       const masteredSet = new Set(userData.masteredIds || []);
       const retrySet = new Set(userData.retryIds || []);
       const unmastered = questionBank.Beginner.filter((q) => !masteredSet.has(q.id));
-      if (unmastered.length === 0) return null;
+      if (!unmastered.length) return null;
       const retryPool = unmastered.filter((q) => retrySet.has(q.id));
       const pool = retryPool.length > 0 && Math.random() < 0.5 ? retryPool : unmastered;
       return pool[Math.floor(Math.random() * pool.length)];
@@ -1046,6 +1329,7 @@
     $("exit-quiz-btn").addEventListener("click", () => {
       $("question-box").classList.add("hidden");
       $("practice-start-box").classList.remove("hidden");
+      openSessionSummary();
       renderDashboard();
     });
 
@@ -1053,29 +1337,30 @@
       if (currentMode === "levelup") {
         currentQuestion = pickNextLevelUpQuestion();
         if (!currentQuestion) {
-          showToast("🎉 Poore 600 / 600 Beginner sawaal Master ho gaye! Intermediate unlocked.");
+          showToast("🎉 Poore 600 / 600 Beginner sawaal Master ho gaye!");
           $("question-box").classList.add("hidden");
           $("practice-start-box").classList.remove("hidden");
+          openSessionSummary();
           renderDashboard();
           return;
         }
         $("q-counter").textContent = `Level Up • ${(userData.masteredIds || []).length} / ${BEGINNER_TARGET}`;
       } else {
+        const dailyLimit = Number(loadPrefs().dailyGoal || DAILY_FREE_LIMIT);
         const todayDone = (userData.todayDate === todayKey()) ? (userData.todayCompleted || 0) : 0;
-        if (!isAdmin() && todayDone >= DAILY_FREE_LIMIT) {
-          showToast("Aaj ke 30 Daily complete! Level Up mode mein shift ho rahe hain.");
+        if (currentMode === "daily" && !isAdmin() && todayDone >= dailyLimit) {
           currentMode = "levelup";
           return loadQuestion();
         }
         currentQuestion = dailyQuestions[currentIndex];
         if (!currentQuestion) {
-          showToast("Daily session complete! Great job.");
           $("question-box").classList.add("hidden");
           $("practice-start-box").classList.remove("hidden");
+          openSessionSummary();
           renderDashboard();
           return;
         }
-        $("q-counter").textContent = `Q ${currentIndex + 1} / ${dailyQuestions.length}`;
+        $("q-counter").textContent = `${currentMode === "mistakes" ? "Review" : "Q"} ${currentIndex + 1} / ${dailyQuestions.length}`;
       }
 
       const q = currentQuestion;
@@ -1114,10 +1399,7 @@
       }
     }
 
-    $("speak-btn").addEventListener("click", () => {
-      if (currentQuestion) speakText(currentQuestion.question);
-    });
-
+    $("speak-btn").addEventListener("click", () => currentQuestion && speakText(currentQuestion.question));
     $("hint-btn").addEventListener("click", () => {
       if (!currentQuestion) return;
       $("hint-box").textContent = `Hint: ${currentQuestion.hint || "Focus on tense and sentence structure."}`;
@@ -1135,12 +1417,9 @@
 
     $("skip-question-btn").addEventListener("click", async () => {
       if (!currentQuestion) return;
-      if (currentMode === "levelup" && currentQuestion.id) {
-        if (!userData.retryIds.includes(currentQuestion.id)) {
-          userData.retryIds.push(currentQuestion.id);
-          await safeUpdateUserDoc(currentUser.uid, { retryIds: userData.retryIds });
-        }
-        showToast("Skipped — yeh sawaal baad mein wapas aayega.");
+      if (currentMode === "levelup" && currentQuestion.id && !userData.retryIds.includes(currentQuestion.id)) {
+        userData.retryIds.push(currentQuestion.id);
+        await safeUpdateUserDoc(currentUser.uid, { retryIds: userData.retryIds });
       } else {
         currentIndex++;
       }
@@ -1154,6 +1433,10 @@
       if (!userAnswer) return showToast("Please provide an answer first.");
 
       const isCorrect = userAnswer.toLowerCase() === (q.answer || "").toLowerCase();
+      sessionTracker.total += 1;
+      if (isCorrect) sessionTracker.correct += 1;
+      else sessionTracker.wrongTopics.push(q.difficulty || q.type || "Grammar");
+
       userData.totalAnswered = (userData.totalAnswered || 0) + 1;
 
       if (currentMode === "daily") {
@@ -1178,11 +1461,16 @@
             showToast("🎉 Intermediate Level Unlocked!");
           }
         }
+        if (currentMode === "mistakes") {
+          userData.mistakes = (userData.mistakes || []).filter((m) => m.question !== q.question);
+        }
       } else {
-        userData.mistakes = [
-          ...(userData.mistakes || []),
-          { question: q.question, userAnswer, correctAnswer: q.answer, explanation: q.explanation }
-        ];
+        if (currentMode !== "mistakes") {
+          userData.mistakes = [
+            ...(userData.mistakes || []),
+            { question: q.question, userAnswer, correctAnswer: q.answer, explanation: q.explanation }
+          ];
+        }
         if (currentMode === "levelup" && q.id && !userData.retryIds.includes(q.id)) {
           userData.retryIds.push(q.id);
         }
@@ -1196,29 +1484,22 @@
         });
       }
 
-      if (currentMode === "daily" && userData.lastActiveDate !== todayKey() && userData.todayCompleted >= DAILY_FREE_LIMIT) {
+      const dailyLimit = Number(loadPrefs().dailyGoal || DAILY_FREE_LIMIT);
+      if (currentMode === "daily" && userData.lastActiveDate !== todayKey() && userData.todayCompleted >= dailyLimit) {
         userData.streak = (userData.streak || 0) + 1;
         userData.lastActiveDate = todayKey();
       }
 
       await safeUpdateUserDoc(currentUser.uid, {
-        totalAnswered: userData.totalAnswered,
-        totalCorrect: userData.totalCorrect,
-        todayDate: userData.todayDate || todayKey(),
-        todayCompleted: userData.todayCompleted,
-        dailyHistory: userData.dailyHistory,
-        streak: userData.streak,
-        lastActiveDate: userData.lastActiveDate,
-        level: userData.level,
-        masteredIds: userData.masteredIds,
-        retryIds: userData.retryIds,
-        mistakes: userData.mistakes
+        totalAnswered: userData.totalAnswered, totalCorrect: userData.totalCorrect,
+        todayDate: userData.todayDate || todayKey(), todayCompleted: userData.todayCompleted,
+        dailyHistory: userData.dailyHistory, streak: userData.streak,
+        lastActiveDate: todayKey(), level: userData.level,
+        masteredIds: userData.masteredIds, retryIds: userData.retryIds, mistakes: userData.mistakes
       });
 
       const fb = $("feedback-box");
-      fb.innerHTML = `<strong style="color:${isCorrect ? "var(--success)" : "var(--danger)"}">
-        ${isCorrect ? "Correct!" : "Not quite."}</strong> Correct Answer: <b>${escapeHtml(q.answer)}</b><br/><br/>
-        ${escapeHtml(q.explanation || "")}`;
+      fb.innerHTML = `<strong style="color:${isCorrect ? "var(--success)" : "var(--danger)"}">${isCorrect ? "Correct!" : "Not quite."}</strong> Correct Answer: <b>${escapeHtml(q.answer)}</b><br/><br/>${escapeHtml(q.explanation || "")}`;
       fb.classList.remove("hidden");
       $("submit-answer-btn").classList.add("hidden");
       $("skip-question-btn").classList.add("hidden");
@@ -1227,19 +1508,10 @@
     });
 
     $("next-question-btn").addEventListener("click", () => {
-      if (currentMode === "daily") {
-        if (!isAdmin() && (userData.todayCompleted || 0) >= DAILY_FREE_LIMIT) {
-          showToast("Aaj ke 30 Daily complete! Ab Level Up mode chal raha hai.");
-          currentMode = "levelup";
-          loadQuestion();
-          return;
-        }
-        currentIndex++;
-      }
+      if (currentMode !== "levelup") currentIndex++;
       loadQuestion();
     });
 
-    // Mistakes & Word Bank Renderers
     function renderMistakes() {
       const box = $("mistakes-list");
       const list = userData.mistakes || [];
@@ -1262,6 +1534,8 @@
     }
 
     $("clear-mistakes-btn").addEventListener("click", async () => {
+      const ok = await confirmAction("Clear Mistakes", "Remove all recorded mistakes?");
+      if (!ok) return;
       userData.mistakes = [];
       await safeUpdateUserDoc(currentUser.uid, { mistakes: [] });
       renderDashboard();
@@ -1270,9 +1544,12 @@
 
     function renderWordBank() {
       const box = $("wordbank-list");
-      const list = userData.wordBank || [];
+      const q = ($("wordbank-search-input").value || "").trim().toLowerCase();
+      const list = (userData.wordBank || []).filter((w) =>
+        !q || (w.word || "").toLowerCase().includes(q) || (w.meaning || "").toLowerCase().includes(q)
+      );
       if (!list.length) {
-        box.innerHTML = `<p style="color: var(--text-muted);">Your personal word bank is empty.</p>`;
+        box.innerHTML = `<p style="color: var(--text-muted);">No matching terms in Word Bank.</p>`;
         return;
       }
       box.innerHTML = list.map((w) => `
@@ -1285,6 +1562,7 @@
         </div>
       `).join("");
     }
+    $("wordbank-search-input").addEventListener("input", renderWordBank);
     window.__speak = speakText;
 
     $("add-word-btn").addEventListener("click", async () => {
@@ -1300,12 +1578,13 @@
       showToast("Word added!");
     });
 
-    // Admin Panel Logic
+    // Admin Panel
     $("admin-toggle-btn").addEventListener("click", async () => {
       if (!isAdmin()) return;
       const isShowingAdmin = !$("admin-view").classList.contains("hidden");
       $("admin-view").classList.toggle("hidden", isShowingAdmin);
       $("profile-view").classList.add("hidden");
+      $("settings-view").classList.add("hidden");
       $("main-view").classList.toggle("hidden", !isShowingAdmin);
       $("admin-toggle-btn").textContent = isShowingAdmin ? "Admin Panel" : "Back to App";
       if (!isShowingAdmin) await loadAdminUsers();
@@ -1327,54 +1606,104 @@
       if (!val || val < 1) return showToast("Enter a valid number.");
       globalSettings.maxDailyCalls = val;
       await setDoc(doc(db, "config", "global"), globalSettings, { merge: true });
+      $("admin-quota-sub").textContent = `Max API calls/day: ${val}`;
       showToast(`Daily quota updated to ${val} calls/user.`);
     });
 
+    function exportAdminBackup(format) {
+      if (!cachedAdminUsers.length) return showToast("No user records loaded to export.");
+      const stamp = todayKey();
+      let blob;
+      if (format === "csv") {
+        const headers = ["uid", "name", "email", "role", "blocked", "streak", "todayCompleted", "lastActiveDate", "receiptStatus"];
+        const rows = cachedAdminUsers.map((u) => {
+          const isRowAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+          const receiptStatus = u.flirtReceipt?.status || u.flirtCard?.status || "";
+          return [
+            u.uid, u.name || "", u.email || "", isRowAdmin ? "ADMIN" : (u.isPremium ? "PRO" : "FREE"),
+            !!u.blocked, u.streak || 0, u.todayCompleted || 0, u.lastActiveDate || "", receiptStatus
+          ].map((v) => JSON.stringify(v)).join(",");
+        });
+        blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" });
+      } else {
+        blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), users: cachedAdminUsers }, null, 2)], { type: "application/json" });
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vabko-backup-${stamp}.${format}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${format.toUpperCase()} backup.`);
+    }
+    $("export-json-btn").addEventListener("click", () => exportAdminBackup("json"));
+    $("export-csv-btn").addEventListener("click", () => exportAdminBackup("csv"));
+    $("admin-search-input").addEventListener("input", renderAdminUsersList);
+    $("admin-filter-select").addEventListener("change", renderAdminUsersList);
+
     async function loadAdminUsers() {
+      $("admin-users-list").innerHTML = `<div class="skeleton"></div>`;
       const snap = await getDocs(collection(db, "users"));
+      cachedAdminUsers = [];
+      snap.forEach((docSnap) => cachedAdminUsers.push({ uid: docSnap.id, ...docSnap.data() }));
+      renderAdminUsersList();
+    }
+
+    function renderAdminUsersList() {
       const list = $("admin-users-list");
-      list.innerHTML = "";
+      const q = ($("admin-search-input").value || "").trim().toLowerCase();
+      const filter = $("admin-filter-select").value;
       const today = todayKey();
 
-      snap.forEach((docSnap) => {
-        const u = docSnap.data();
-        const uid = docSnap.id;
+      const filtered = cachedAdminUsers.filter((u) => {
+        const isRowAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const isPro = isRowAdmin || u.isPremium === true;
+        if (filter === "pro" && !isPro) return false;
+        if (filter === "free" && isPro) return false;
+        if (filter === "blocked" && !u.blocked) return false;
+        if (!q) return true;
+        return (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q) || (u.uid || "").toLowerCase().includes(q);
+      });
+
+      list.innerHTML = "";
+      if (!filtered.length) {
+        list.innerHTML = `<p style="color: var(--text-muted);">No matching users.</p>`;
+        return;
+      }
+
+      filtered.forEach((u) => {
+        const uid = u.uid;
         const isRowAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
         const isPro = isRowAdmin || u.isPremium === true;
         const hist = pruneDailyHistory(u.dailyHistory);
         const daily7dAttempted = Object.values(hist).reduce((sum, d) => sum + (d.attempted || 0), 0);
         const todayCount = (u.todayDate === today) ? (u.todayCompleted || 0) : 0;
+        const receipt = u.flirtReceipt || (u.flirtCard?.status === "answered" ? u.flirtCard : null);
 
         const row = document.createElement("div");
         row.className = "list-item";
         row.innerHTML = `
-          <div>
-            <div style="font-weight: 600;">
-              ${escapeHtml(u.name || "Learner")}
+          <div style="flex: 1 1 560px;">
+            <div class="admin-user-header">
+              <strong>${escapeHtml(u.name || "Learner")}</strong>
               <span style="color:var(--text-muted); font-size:0.8rem;">(${escapeHtml(u.email || uid)})</span>
-              <span class="badge" style="margin-left:6px;">${isRowAdmin ? "ADMIN" : (isPro ? "PRO" : "FREE")}</span>
+              <span class="badge">${isRowAdmin ? "ADMIN" : (isPro ? "PRO" : "FREE")}</span>
             </div>
-            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 3px;">
+            <div class="admin-user-meta">
               Streak: ${u.streak || 0} • Mastered: ${(u.masteredIds || []).length}/600 •
               Today: <b>${isRowAdmin ? `${todayCount}/∞` : `${todayCount}/30`}</b> • 7d Daily: <b>${daily7dAttempted}</b> •
-              Freezes: ${isRowAdmin ? "∞" : `${u.freezesLeft ?? 2}/2`} •
+              Freezes: ${isRowAdmin ? "∞" : `${u.freezesLeft ?? 2}/2`} • Last Active: ${escapeHtml(u.lastActiveDate || "—")} •
               Status: <span style="color:${u.blocked ? "var(--danger)" : "var(--success)"}">${u.blocked ? "Blocked" : "Active"}</span>
             </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${isRowAdmin ? "" : `
-              <button data-action="toggle-pro" data-uid="${escapeHtml(uid)}" data-pro="${isPro}" class="${isPro ? "" : "btn-primary"}">
-                ${isPro ? "Revoke Premium" : "Grant Premium"}
-              </button>
-            `}
-            <button data-action="msg" data-uid="${escapeHtml(uid)}" data-label="${escapeHtml(u.name || u.email || uid)}">Note</button>
-            <button data-action="flirt" data-uid="${escapeHtml(uid)}" data-label="${escapeHtml(u.name || u.email || uid)}">Fun MCQ</button>
-            ${isRowAdmin ? "" : `
-              <button data-action="toggle-block" data-uid="${escapeHtml(uid)}" data-blocked="${!!u.blocked}">
-                ${u.blocked ? "Unblock" : "Block"}
-              </button>
-            `}
-            <button class="btn-danger" data-action="reset" data-uid="${escapeHtml(uid)}">Reset</button>
+            ${receipt ? `<div class="admin-receipt-line">Receipt: Answered "${escapeHtml(receipt.pickedOption || "Yes")}" • ${escapeHtml(receipt.answeredAt || "")}</div>` : ""}
+            <div class="admin-user-actions">
+              ${isRowAdmin ? "" : `<button data-action="toggle-pro" data-uid="${escapeHtml(uid)}" data-pro="${isPro}" class="${isPro ? "" : "btn-primary"}">${isPro ? "Revoke Premium" : "Grant Premium"}</button>`}
+              <button data-action="msg" data-uid="${escapeHtml(uid)}" data-label="${escapeHtml(u.name || u.email || uid)}">Note</button>
+              <button data-action="flirt" data-uid="${escapeHtml(uid)}" data-label="${escapeHtml(u.name || u.email || uid)}">Fun MCQ</button>
+              ${(u.flirtCard || u.flirtReceipt) ? `<button data-action="clear-receipt" data-uid="${escapeHtml(uid)}">Clear Receipt</button>` : ""}
+              ${isRowAdmin ? "" : `<button data-action="toggle-block" data-uid="${escapeHtml(uid)}" data-blocked="${!!u.blocked}">${u.blocked ? "Unblock" : "Block"}</button>`}
+              <button class="btn-danger" data-action="reset" data-uid="${escapeHtml(uid)}">Reset</button>
+            </div>
           </div>
         `;
         list.appendChild(row);
@@ -1388,10 +1717,9 @@
 
           if (action === "toggle-pro") {
             const nextPro = btn.dataset.pro !== "true";
-            await safeUpdateUserDoc(uid, {
-              isPremium: nextPro,
-              premiumUnlockNotified: nextPro ? false : true
-            });
+            const ok = await confirmAction(nextPro ? "Grant Premium" : "Revoke Premium", `${nextPro ? "Grant" : "Revoke"} PRO access for this user?`);
+            if (!ok) return;
+            await safeUpdateUserDoc(uid, { isPremium: nextPro, premiumUnlockNotified: !nextPro });
             showToast(nextPro ? "Premium granted." : "Premium revoked.");
           } else if (action === "msg") {
             adminTargetUser = { uid, label: btn.dataset.label };
@@ -1410,71 +1738,62 @@
             $("flirt-note-input").value = "";
             $("admin-flirt-modal").classList.remove("hidden");
             return;
+          } else if (action === "clear-receipt") {
+            const ok = await confirmAction("Clear Receipt", "Remove fun MCQ card and receipt for this user?");
+            if (!ok) return;
+            await safeUpdateUserDoc(uid, { flirtCard: deleteField(), flirtReceipt: deleteField() });
+            showToast("Receipt cleared.");
           } else if (action === "toggle-block") {
             const newState = btn.dataset.blocked !== "true";
+            const ok = await confirmAction(newState ? "Block User" : "Unblock User", `${newState ? "Block" : "Unblock"} this account?`);
+            if (!ok) return;
             await safeUpdateUserDoc(uid, { blocked: newState });
             showToast(newState ? "User blocked." : "User unblocked.");
           } else if (action === "reset") {
+            const ok = await confirmAction("Reset User Progress", "Reset streak, attempts, mistakes, and mastered questions for this user?");
+            if (!ok) return;
             await safeUpdateUserDoc(uid, {
-              streak: 0,
-              totalAnswered: 0,
-              totalCorrect: 0,
-              todayDate: todayKey(),
-              todayCalls: 0,
-              todayCompleted: 0,
-              dailyHistory: {},
-              masteredIds: [],
-              retryIds: [],
-              level: "Beginner",
-              mistakes: []
+              streak: 0, totalAnswered: 0, totalCorrect: 0, todayDate: todayKey(),
+              todayCalls: 0, todayCompleted: 0, dailyHistory: {}, masteredIds: [],
+              retryIds: [], level: "Beginner", mistakes: []
             });
             showToast("User progress reset.");
           }
-          loadAdminUsers();
+          await loadAdminUsers();
         });
       });
     }
 
-    // Admin Private Message Modal Handlers
-    $("admin-msg-cancel").addEventListener("click", () => {
-      adminTargetUser = null;
-      $("admin-msg-modal").classList.add("hidden");
-    });
+    $("admin-msg-cancel").addEventListener("click", () => { adminTargetUser = null; $("admin-msg-modal").classList.add("hidden"); });
     $("admin-msg-send").addEventListener("click", async () => {
       if (!isAdmin() || !adminTargetUser) return;
       const text = $("admin-msg-input").value.trim();
       if (!text) return showToast("Type a message first.");
-      await safeUpdateUserDoc(adminTargetUser.uid, {
-        adminMessage: { text, sentAt: new Date().toISOString() }
-      });
+      await safeUpdateUserDoc(adminTargetUser.uid, { adminMessage: { text, sentAt: new Date().toISOString() } });
       $("admin-msg-modal").classList.add("hidden");
       showToast(`Private note sent to ${adminTargetUser.label}.`);
       adminTargetUser = null;
+      await loadAdminUsers();
     });
 
-    // Admin One-Time Fun MCQ Modal Handlers
-    $("admin-flirt-cancel").addEventListener("click", () => {
-      adminTargetUser = null;
-      $("admin-flirt-modal").classList.add("hidden");
-    });
+    $("admin-flirt-cancel").addEventListener("click", () => { adminTargetUser = null; $("admin-flirt-modal").classList.add("hidden"); });
     $("admin-flirt-send").addEventListener("click", async () => {
       if (!isAdmin() || !adminTargetUser) return;
       const question = $("flirt-q-input").value.trim();
       const options = [
-        $("flirt-opt-1").value.trim(),
-        $("flirt-opt-2").value.trim(),
-        $("flirt-opt-3").value.trim(),
-        $("flirt-opt-4").value.trim()
+        $("flirt-opt-1").value.trim(), $("flirt-opt-2").value.trim(),
+        $("flirt-opt-3").value.trim(), $("flirt-opt-4").value.trim()
       ].filter(Boolean);
       const note = $("flirt-note-input").value.trim();
-
       if (!question || options.length < 2) return showToast("Enter a question and at least 2 options.");
       await safeUpdateUserDoc(adminTargetUser.uid, {
-        flirtCard: { question, options, note, sentAt: new Date().toISOString() }
+        flirtCard: { question, options, note, status: "sent", sentAt: new Date().toISOString() },
+        flirtReceipt: deleteField()
       });
       $("admin-flirt-modal").classList.add("hidden");
       showToast(`One-time fun MCQ sent privately to ${adminTargetUser.label}.`);
       adminTargetUser = null;
+      await loadAdminUsers();
     });
   </script>
 </body>
